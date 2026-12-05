@@ -1,128 +1,126 @@
 {
-	"htmltoscene": {
-		"modulename": "HTML To Scene",
-		"scenesettings": {
-			"tab": "HTML Canvas",
-			"pathPlaceholder": "HTTPS URL to an externally hosted HTML page",
-			"uisettings": "UI Settings",
-			"miscsettings": "Miscellaneous Settings",
-			"advsettings": "Advanced Settings",
-			"recommendationtip": "Protip: ",
-			"enable": {
-				"name": "Enable",
-				"desc": "Enables HTML To Scene on this scene."
-			},
-			"fileLoc": {
-				"name": "Select HTML file"
-			},
-			"minUI": {
-				"name": "Minimal User Interface",
-				"desc": "Hides unnecessary FoundryVTT's UI elements while a HTML file is being displayed."
-			},
-			"keepTop": {
-				"name": "Keep Scene Changer",
-				"desc": "Maintains the Scene Changer at the top of the screen in any case."
-			},
-			"keepPlayerList": {
-				"name": "Keep Player List",
-				"desc": "Maintains the player list in its original position."
-			},
-			"keepBottomControls": {
-				"name": "Keep Bottom Controls",
-				"values": {
-					"defaultnone": "Hide all controls",
-					"macrobaronly": "Allow the hotbar",
-					"camerasonly": "Allow the cameras",
-					"both": "Allow the hotbar and the cameras",
-					"macroplusfps": "Allow the hotbar and the FPS meter",
-					"cameraplusfps": "Allow the cameras and the FPS meter",
-					"bothplusfps": "Allow the hotbar, the cameras and the FPS meter",
-					"fpsonly": "Allow only FoundryVTT's FPS meter"
-				}
-			},
-			"spaceRight": {
-				"name": "Respect Sidebar's Space",
-				"desc": "Keeps the Full Canvas page within the available width to the left of the visible sidebar."
-			},
-			"rightDisabled": {
-				"name": "Hide Sidebar",
-				"desc": "Hides the sidebar from the UI, enabling back the scene changer on the top. (Ideal if your group communicates via voice chat or doesn't need to throw dice)."
-			},
-			"viewportMode": {
-				"name": "Page Placement",
-				"full": "Full Canvas",
-				"fixed": "Fixed Resolution (Scene Coordinates)"
-			},
-			"viewportResolution": {
-				"name": "Fixed Page Resolution",
-				"width": "Width (px)",
-				"height": "Height (px)"
-			},
-			"panCanvas": {
-				"enable": "Pan Canvas",
-				"interact": "Interact with Page"
-			},
-			"hidePaused": {
-				"name": "Hide 'Game Paused'",
-				"desc": "Hides 'Game Paused' over the HTML file if the game is paused."
-			},
-			"hideSmallTime": {
-				"name": "Hide 'SmallTime'",
-				"desc": "Hides SmallTime's clock (if active)."
-			},
-			"hideBoard": {
-				"name": "Hide FoundryVTT's Board",
-				"desc": "Hides the board for a noticeable performance boost. (You WILL NOT render the canvas)."
-			},
-			"passData": {
-				"name": "Enable Helpers For Two-Way Communication",
-				"desc": "Puts in use inactive variables to help to make two way communication between the iframe and FoundryVTT easier. See the wiki on GitHub for a better explanation."
-			},
-			"dataUpdateRate": {
-				"name": "FoundryVTTAccess Update Rate",
-				"values": {
-					"default": "Don't update. Refresh to update",
-					"fivesec": "One update every 5 seconds",
-					"onesec": "One update each second",
-					"halfsec": "Two updates per second",
-					"cuarterofasec": "Four updates per second",
-					"realtime": "Real-time"
-				},
-				"desc": "Changes the speed that the variable FoundryVTTAccess updates with new information. Use updateRate to sync it with your iframe."
-			},
-			"iFrameRefreshRate": {
-				"name": "IFrame Refreshing",
-				"values": {
-					"defaultnone": "It WILL NOT forcefully updated",
-					"oneminute": "It will be forcefully updated once every minute",
-					"thirtyseconds": "It will be forcefully updated once every thirty seconds",
-					"fifteenseconds": "It will be forcefully updated once every fifteen seconds",
-					"tenseconds": "It will be forcefully updated once every ten seconds",
-					"fiveseconds": "It will be forcefully updated once every five seconds"
-				},
-				"desc": "Changes the speed that the iframe is forcefully refreshed."
-			},
-			"autoMacros": {
-				"name": "Automated Macros",
-				"desc": "This setting allows you to execute macros on different hooks. You have the type the EXACT name of the macro. See the wiki on GitHub for a better explanation.",
-				"htmltosceneReadyMacro": "As soon as HTML To Scene loads the iframe and HTMLAccess is injected. (Once)",
-				"iframeReadyMacro": "As soon as the iframeReady hook is triggered (Compatible sources only)",
-				"iframeUpdatedMacro": "As soon as the iframeUpdated hook is triggered (Compatible sources only)"
-			},
-			"rememberjsexecution": "Please, remember to input only files that you fully trust. You might be allowing unwanted javascript execution in your system. And that is bad."
-		},
-		"worldsettings": {
-			"showLogo": {
-				"name": "Heavy Handling The FoundryVTT Logo",
-				"hint": "When disabled, makes HTMLToScene to ONLY hide the logo when needed. (It won't show it up after a scene change. This allows some compatibility with some modules and themes that alter the logo that normally don't work)"
-			}
-		},
-		"tileViewport": {
-			"label": "HTML Viewport URL",
-			"placeholder": "HTTPS URL to an externally hosted HTML page",
-			"hint": "Displays this page inside the Tile's area. The viewport follows the Tile's position, size, rotation, canvas pan, and zoom.",
-			"pan": "Pan Canvas",
-			"interact": "Interact"
-		}
-	}
+  "htmltoscene": {
+    "modulename": "HTML To Scene",
+    "scenesettings": {
+      "tab": "HTML Canvas",
+      "pathPlaceholder": "HTTPS URL to an externally hosted HTML page",
+      "uisettings": "UI Settings",
+      "miscsettings": "Miscellaneous Settings",
+      "advsettings": "Advanced Settings",
+      "recommendationtip": "Protip: ",
+      "enable": {
+        "name": "Enable",
+        "desc": "Enables HTML To Scene on this scene."
+      },
+      "fileLoc": {
+        "name": "Select HTML file"
+      },
+      "minUI": {
+        "name": "Minimal User Interface",
+        "desc": "Hides unnecessary FoundryVTT's UI elements while a HTML file is being displayed."
+      },
+      "keepTop": {
+        "name": "Keep Scene Changer",
+        "desc": "Maintains the Scene Changer at the top of the screen in any case."
+      },
+      "keepPlayerList": {
+        "name": "Keep Player List",
+        "desc": "Maintains the player list in its original position."
+      },
+      "keepBottomControls": {
+        "name": "Keep Bottom Controls",
+        "values": {
+          "defaultnone": "Hide all controls",
+          "macrobaronly": "Allow the hotbar",
+          "camerasonly": "Allow the cameras",
+          "both": "Allow the hotbar and the cameras",
+          "macroplusfps": "Allow the hotbar and the FPS meter",
+          "cameraplusfps": "Allow the cameras and the FPS meter",
+          "bothplusfps": "Allow the hotbar, the cameras and the FPS meter",
+          "fpsonly": "Allow only FoundryVTT's FPS meter"
+        }
+      },
+      "spaceRight": {
+        "name": "Respect Sidebar's Space",
+        "desc": "Keeps the Full Canvas page within the available width to the left of the visible sidebar."
+      },
+      "rightDisabled": {
+        "name": "Hide Sidebar",
+        "desc": "Hides the sidebar from the UI, enabling back the scene changer on the top. (Ideal if your group communicates via voice chat or doesn't need to throw dice)."
+      },
+      "viewportMode": {
+        "name": "Page Placement",
+        "full": "Full Canvas",
+        "fixed": "Fixed Resolution (Scene Coordinates)"
+      },
+      "viewportResolution": {
+        "name": "Fixed Page Resolution",
+        "width": "Width (px)",
+        "height": "Height (px)"
+      },
+      "panCanvas": {
+        "enable": "Pan Canvas",
+        "interact": "Interact with Page"
+      },
+      "hidePaused": {
+        "name": "Hide 'Game Paused'",
+        "desc": "Hides 'Game Paused' over the HTML file if the game is paused."
+      },
+      "hideSmallTime": {
+        "name": "Hide 'SmallTime'",
+        "desc": "Hides SmallTime's clock (if active)."
+      },
+      "hideBoard": {
+        "name": "Hide FoundryVTT's Board",
+        "desc": "Hides the board for a noticeable performance boost. (You WILL NOT render the canvas)."
+      },
+      "passData": {
+        "name": "Enable Helpers For Two-Way Communication",
+        "desc": "Puts in use inactive variables to help to make two way communication between the iframe and FoundryVTT easier. See the wiki on GitHub for a better explanation."
+      },
+      "dataUpdateRate": {
+        "name": "FoundryVTTAccess Update Rate",
+        "values": {
+          "default": "Don't update. Refresh to update",
+          "fivesec": "One update every 5 seconds",
+          "onesec": "One update each second",
+          "halfsec": "Two updates per second",
+          "cuarterofasec": "Four updates per second",
+          "realtime": "Real-time"
+        },
+        "desc": "Changes the speed that the variable FoundryVTTAccess updates with new information. Use updateRate to sync it with your iframe."
+      },
+      "iFrameRefreshRate": {
+        "name": "IFrame Refreshing",
+        "values": {
+          "defaultnone": "It WILL NOT forcefully updated",
+          "oneminute": "It will be forcefully updated once every minute",
+          "thirtyseconds": "It will be forcefully updated once every thirty seconds",
+          "fifteenseconds": "It will be forcefully updated once every fifteen seconds",
+          "tenseconds": "It will be forcefully updated once every ten seconds",
+          "fiveseconds": "It will be forcefully updated once every five seconds"
+        },
+        "desc": "Changes the speed that the iframe is forcefully refreshed."
+      },
+      "autoMacros": {
+        "name": "Automated Macros",
+        "desc": "This setting allows you to execute macros on different hooks. You have the type the EXACT name of the macro. See the wiki on GitHub for a better explanation.",
+        "htmltosceneReadyMacro": "As soon as HTML To Scene loads the iframe and HTMLAccess is injected. (Once)",
+        "iframeReadyMacro": "As soon as the iframeReady hook is triggered (Compatible sources only)",
+        "iframeUpdatedMacro": "As soon as the iframeUpdated hook is triggered (Compatible sources only)"
+      },
+      "rememberjsexecution": "Please, remember to input only files that you fully trust. You might be allowing unwanted javascript execution in your system. And that is bad."
+    },
+    "worldsettings": {
+      "showLogo": {
+        "name": "Heavy Handling The FoundryVTT Logo",
+        "hint": "When disabled, makes HTMLToScene to ONLY hide the logo when needed. (It won't show it up after a scene change. This allows some compatibility with some modules and themes that alter the logo that normally don't work)"
+      }
+    },
+    "tileViewport": {
+      "label": "HTML Viewport URL",
+      "placeholder": "HTTPS URL to an externally hosted HTML page",
+      "hint": "Displays this page inside the Tile's area. The viewport follows the Tile's position, size, rotation, canvas pan, and zoom."
+    }
+  }
 }
