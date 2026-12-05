@@ -269,7 +269,7 @@ class HTMLToSceneV14 {
       const wrapper = this._iFrameWrapperNode;
       const iframe = this._iFrameNode;
       const canvas = globalThis.canvas;
-      const canvasView = canvas?.app?.view ?? canvas?.app?.renderer?.view;
+      const canvasView = canvas?.app?.view ?? canvas?.app?.renderer?.canvas ?? canvas?.app?.renderer?.view;
       if (!wrapper || !iframe || !canvasView || typeof canvas?.clientCoordinatesFromCanvas !== "function") return;
       const bounds = canvasView.getBoundingClientRect();
       const origin = canvas.clientCoordinatesFromCanvas({ x: 0, y: 0 });
@@ -327,13 +327,14 @@ class HTMLToSceneV14 {
 
     HTMLToScene.swapPosition = function (nodeId) {
       const otherNode = document.getElementById(nodeId);
-      if (!otherNode || !this._iFrameNode) return;
+      const iframeLayer = this._iFrameWrapperNode ?? this._iFrameNode;
+      if (!otherNode || !iframeLayer) return;
       const zIndex = Number.parseInt(
         getComputedStyle(otherNode).getPropertyValue("z-index"),
         10
       );
       if (Number.isFinite(zIndex)) {
-        this._iFrameNode.style.zIndex = String(zIndex - 1);
+        iframeLayer.style.zIndex = String(zIndex - 1);
       }
     };
   }
