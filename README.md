@@ -2,6 +2,10 @@
 
 A FoundryVTT module that allows embedding HTML files on scenes, or some pages that allow iframing.
 
+## Foundry VTT compatibility
+
+This fork targets Foundry VTT 14 and later. The HTML to Scene options are available in the Scene Configuration **Basics** tab. Scene-specific options continue to be stored in the `htmltoscene` scene flags.
+
 ## Some images
 
 ![FoundryVTT's website inside FoundryVTT](exampleimage004.png)
