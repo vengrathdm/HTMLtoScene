@@ -18,7 +18,7 @@ class HTMLToSceneV14 {
     Object.defineProperty(HTMLToScene, "flags", {
       configurable: true,
       get() {
-        return globalThis.canvas?.scene?.flags?.htmltoscene ?? {};
+        return globalThis.canvas?.scene?.flags ?? {};
       }
     });
 
