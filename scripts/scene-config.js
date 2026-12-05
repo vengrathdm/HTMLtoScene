@@ -26,6 +26,7 @@ export function registerSceneConfig() {
     const pane = document.createElement("div");
     pane.className = "tab html-to-scene-settings";
     pane.dataset.tab = id;
+    pane.dataset.group = "sheet";
     pane.innerHTML = fields(getSceneSettings(app.document));
     const tabContainer = root.querySelector(".tab[data-tab]")?.parentElement ?? form;
     tabContainer.append(pane);
