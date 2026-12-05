@@ -4,7 +4,7 @@ A FoundryVTT module that allows embedding HTML files on scenes, or some pages th
 
 ## Foundry VTT compatibility
 
-This fork targets Foundry VTT 14. The HTML to Scene options are available in the Scene Configuration **Basics** tab. Scene-specific options continue to be stored in the `htmltoscene` scene flags.
+This fork targets Foundry VTT 14. The HTML to Scene options are available in the Scene Configuration **Basics** tab. Scene-specific options continue to be stored in the `htmltoscene` scene flags. **On Foundry VTT 14, this version requires an externally hosted HTTPS HTML page.** Foundry intentionally serves local HTML files as plain text, so local HTML files cannot be rendered in the scene iframe.
 
 ## Some images
 
@@ -16,9 +16,9 @@ This fork targets Foundry VTT 14. The HTML to Scene options are available in the
 
 ## Usage
 
-Go to your world and enable the module. When the module is enabled you will be able to see a new tab appear on your scene configuration dialog.
+Host your HTML page on an HTTPS web server (for example, GitHub Pages or your own web host). Confirm that the host allows the page to be embedded in an iframe; `X-Frame-Options` or Content Security Policy `frame-ancestors` rules can prevent embedding. Then go to your world and enable the module. The HTML to Scene settings are in the Scene Configuration **Basics** tab.
 
-There, you will be able to change how the module works. By default, if you enable it for the current scene, it creates a view for the file and removes controls that normally would be unused. But you can change that on its extensive settings.
+Enter the full HTTPS URL in the HTML page field. Enable the module for that scene and configure the UI options as required. The external page is displayed only; this V14 implementation does not expose Foundry game data or the iframe document to the other origin.
 
 ![HTMLToScene Options](moduleoptions.png)
 
@@ -26,7 +26,7 @@ Here is the full list of options. Including those not included in the image.
 
 |N|Name|Description|
 |:--|:---|:---|
-|1|Enable|Enables the module in the current scene. You will need to input a relative path from FoundryVTT's Data folder to your HTML file. You can also put a complete URL like |
+|1|Enable|Enables the module in the current scene. You must enter a full HTTPS URL to an externally hosted HTML page. Local file paths are not supported on Foundry VTT 14. |
 |2|Minimal User Interface|Removes unnecessary FoundryVTT's UI elements while a HTML file is being displayed. It removes the controls at the left and bottom and the scene changer.|
 |3|Keep Scene Changer|Keeps the Scene Changer at the top in ANY case.|
 |4|Keep Player List|The same, but for the player list.|
