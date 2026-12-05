@@ -1,0 +1,5 @@
+import { MODULE_ID, FRAME_ID } from "./constants.js";
+const CHANNEL="html-to-scene",VERSION=1;
+export function registerFrameBridge(){window.addEventListener("message",e=>{const f=document.getElementById(FRAME_ID);if(!f?.contentWindow||e.source!==f.contentWindow)return;let origin;try{origin=new URL(f.src,location.href).origin;}catch{return;}if(e.origin!==origin||e.origin!==location.origin)return;const m=e.data;if(!m||m.channel!==CHANNEL||m.version!==VERSION)return;if(m.type==="ready")Hooks.callAll("htmlToSceneIFrameReady",{origin});if(m.type==="updated")Hooks.callAll("htmlToSceneIFrameUpdated",{origin,payload:m.payload});});}
+export function postToFrame(type,payload={}){const f=document.getElementById(FRAME_ID);if(!f?.contentWindow)return false;const origin=new URL(f.src,location.href).origin;if(origin!==location.origin)return false;f.contentWindow.postMessage({channel:CHANNEL,version:VERSION,type,payload},origin);return true;}
+export const FRAME_BRIDGE=Object.freeze({moduleId:MODULE_ID,channel:CHANNEL,version:VERSION});
