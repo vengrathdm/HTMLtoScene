@@ -116,6 +116,10 @@
         "width": "Ancho (px)",
         "height": "Alto (px)",
         "desc": "Tamaño de la página en píxeles de escena. Se puede desplazar fuera de la vista y ampliar o reducir como el resto del contenido de la escena."
+      },
+      "panCanvas": {
+        "enable": "Desplazar el lienzo",
+        "interact": "Interactuar con la página"
       }
     },
     "worldsettings": {
