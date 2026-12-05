@@ -67,8 +67,6 @@ export class SceneViewController {
       if (this.frame !== frame) return;
       this.bridgeReady = false;
       if (this.settings.passData) this.installLegacyBridge(frame);
-      Hooks.callAll(LEGACY_HOOKS.frameReady, this);
-      Hooks.callAll("htmlToScene:iframeReady", this);
     });
     frame.addEventListener("error", () => {
       ui.notifications.error("HTML to Scene could not load the configured content. Check the path and browser console.");
