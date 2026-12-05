@@ -18,7 +18,7 @@ This fork targets Foundry VTT 14. The HTML to Scene options are available in the
 
 Host your HTML page on an HTTPS web server (for example, GitHub Pages or your own web host). Confirm that the host allows the page to be embedded in an iframe; `X-Frame-Options` or Content Security Policy `frame-ancestors` rules can prevent embedding. Then go to your world and enable the module. The HTML to Scene settings are in the Scene Configuration **Basics** tab.
 
-Enter the full HTTPS URL in the HTML page field. Enable the module for that scene and configure the UI options as required. The external page is displayed only; this V14 implementation does not expose Foundry game data or the iframe document to the other origin.
+Enter the full HTTPS URL in the HTML page field. Enable the module for that scene and configure the UI options as required. **Page Placement** offers two modes: **Full Canvas** fills the available screen area, while **Fixed Resolution** places a page of the configured pixel dimensions at scene coordinates `(0, 0)`. Fixed-resolution pages follow canvas pan and zoom and can be panned completely out of view. Use the **Pan Canvas** toggle to temporarily pass mouse input through the page to Foundry, then switch back to **Interact with Page**. The external page is displayed only; this V14 implementation does not expose Foundry game data or the iframe document to the other origin.
 
 ![HTMLToScene Options](moduleoptions.png)
 
@@ -31,10 +31,12 @@ Here is the full list of options. Including those not included in the image.
 |3|Keep Scene Changer|Keeps the Scene Changer at the top in ANY case.|
 |4|Keep Player List|The same, but for the player list.|
 |5|Keep Bottom Controls|The same, but this one allows you to select if you want to show any combination of the following: the macro hotbar, cameras, FoundryVTT's fps meter (Keep in mind that the fps meter given by Foundry doesn't have to be fully accurate to the fps of the iframe).|
-|6|Respect Sidebar's Space| Changes the iframe size to create an empty space under the sidebar.
-|7|Hide Sidebar| Hides the sidebar from the UI. It will enable the Scene Changer back to allow you some way of going back. |
-|8|Hide 'Game Paused' | Hides the 'Game Paused' when enabled |
-|9|Hide 'SmallTime' | Hides [unsoluble's SmallTime clock](https://github.com/unsoluble/smalltime) (if active) |
+|6|Respect Sidebar's Space| Keeps the Full Canvas iframe within the visible area to the left of the sidebar. The available width is recalculated when the sidebar is collapsed or expanded. 
+|7|Page Placement| Selects Full Canvas or Fixed Resolution. Fixed Resolution anchors the page at scene coordinates `(0, 0)` and follows canvas pan and zoom. 
+|8|Fixed Page Resolution| Sets the width and height in scene pixels when Fixed Resolution is selected.
+|9|Hide Sidebar| Hides the sidebar from the UI. It will enable the Scene Changer back to allow you some way of going back. |
+|10|Hide 'Game Paused' | Hides the 'Game Paused' when enabled |
+|11|Hide 'SmallTime' | Hides [unsoluble's SmallTime clock](https://github.com/unsoluble/smalltime) (if active) |
 |-|Hide FoundryVTT's Board| Hides FoundryVTT's canvas (the board). Using `display:none` to gain some performace. |
 |-|Enable Helpers For Two-Way Communication | See [Two-Way communication helpers](https://github.com/Javiondox/html-to-scene/wiki/Two-way-communication-helpers)|
 |-|FoundryVTTAccess Update Rate | Controls the speed in what the injected object "FoundryVTT" (In the HTML) is updated. See [Two-Way communication helpers](https://github.com/Javiondox/html-to-scene/wiki/Two-way-communication-helpers)|

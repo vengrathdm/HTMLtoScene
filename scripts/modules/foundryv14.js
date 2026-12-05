@@ -13,13 +13,14 @@ const SCENE_SETTINGS_TEMPLATE =
  */
 class HTMLToSceneV14 {
   static sceneSettingsTemplate = null;
+  static resizeHandlerInstalled = false;
 
   static install() {
-    Object.defineProperty(HTMLToScene, "flags", {
-      configurable: true,
-      get() {
-        return globalThis.canvas?.scene?.flags ?? {};
-      }
+    Object.defineProperties(HTMLToScene, {
+      flags: { configurable: true, get() { return globalThis.canvas?.scene?.flags ?? {}; } },
+      viewportMode: { configurable: true, get() { return this.flags.htmltoscene?.viewportMode === "fixed" ? "fixed" : "full"; } },
+      viewportWidth: { configurable: true, get() { return Math.max(1, Number(this.flags.htmltoscene?.viewportWidth) || 1920); } },
+      viewportHeight: { configurable: true, get() { return Math.max(1, Number(this.flags.htmltoscene?.viewportHeight) || 1080); } }
     });
 
     this.patchInitialization();
@@ -82,6 +83,9 @@ class HTMLToSceneV14 {
         keepBottomControls: 0,
         spaceRight: true,
         rightDisabled: false,
+        viewportMode: "full",
+        viewportWidth: 1920,
+        viewportHeight: 1080,
         hidePaused: false,
         hideSmallTime: false,
         hideBoard: false,
@@ -141,6 +145,10 @@ class HTMLToSceneV14 {
     const autoMacros = query("autoMacrosEnabled");
     const dataRate = panel.querySelector("#dataUpdateRateID");
     const macroSettings = panel.querySelector(".htmltosceneAutoMacros");
+    const viewportMode = query("viewportMode");
+    const viewportDimensions = panel.querySelector(".htmltosceneFixedDimensions");
+    const viewportWidth = query("viewportWidth");
+    const viewportHeight = query("viewportHeight");
     const editable = application?.isEditable !== false;
 
     const sync = () => {
@@ -152,6 +160,10 @@ class HTMLToSceneV14 {
         input.disabled = !isEnabled || !minimalUI?.checked;
       });
       if (dataRate) dataRate.disabled = !isEnabled || !passData?.checked;
+      const fixedMode = viewportMode?.value === "fixed";
+      if (viewportMode) viewportMode.disabled = !isEnabled;
+      if (viewportDimensions) viewportDimensions.style.display = fixedMode ? "flex" : "none";
+      [viewportWidth, viewportHeight].forEach((input) => { if (input) input.disabled = !isEnabled || !fixedMode; });
       if (macroSettings) {
         macroSettings.style.display =
           isEnabled && autoMacros?.checked ? "flex" : "none";
@@ -161,7 +173,7 @@ class HTMLToSceneV14 {
       }
     };
 
-    [enabled, minimalUI, passData, autoMacros].forEach((input) => {
+    [enabled, minimalUI, passData, autoMacros, viewportMode].forEach((input) => {
       input?.addEventListener("change", sync);
     });
     sync();
@@ -204,69 +216,104 @@ class HTMLToSceneV14 {
     };
 
     HTMLToScene.replace = function () {
-      if (!this.enabled) {
-        this.restoreUI();
-        this._lastSceneWasHTML = false;
-        return;
-      }
-
+      if (!this.enabled) { this.restoreUI(); this._lastSceneWasHTML = false; return; }
       this._lastSceneWasHTML = true;
       this.stopActiveIntervals();
       this.setUI();
+      this._iFrameWrapperNode?.remove();
       this._iFrameNode?.remove();
+      this._iFrameWrapperNode = null;
       this._iFrameNode = null;
-
-      const width =
-        this.spaceRight && !this.rightDisabled
-          ? this.calcSpacedWidth() + "px"
-          : "100%";
-      const iframe = this.createIframe("100%", width);
-      if (!iframe) {
-        this.restoreUI();
-        this._lastSceneWasHTML = false;
-        return;
+      const fixedMode = this.viewportMode === "fixed";
+      const width = !fixedMode && this.spaceRight ? this.calcSpacedWidth() + "px" : "100%";
+      const iframe = this.createIframe(fixedMode ? this.viewportHeight + "px" : "100%", fixedMode ? this.viewportWidth + "px" : width);
+      if (!iframe) { this.restoreUI(); this._lastSceneWasHTML = false; return; }
+      let elementToInsert = iframe;
+      if (fixedMode) {
+        const viewport = document.createElement("div");
+        viewport.id = "html-to-scene-viewport";
+        Object.assign(viewport.style, { position: "fixed", overflow: "hidden", pointerEvents: "none", margin: "0", padding: "0" });
+        Object.assign(iframe.style, { position: "absolute", left: "0", top: "0", transformOrigin: "0 0", pointerEvents: "auto" });
+        viewport.append(iframe);
+        const panToggle = document.createElement("button");
+        panToggle.type = "button";
+        panToggle.textContent = game.i18n.localize("htmltoscene.scenesettings.panCanvas.enable");
+        panToggle.title = game.i18n.localize("htmltoscene.scenesettings.panCanvas.enable");
+        panToggle.setAttribute("aria-pressed", "false");
+        Object.assign(panToggle.style, { position: "absolute", left: "8px", top: "8px", zIndex: "2", pointerEvents: "auto", padding: "6px 9px", border: "1px solid #777", borderRadius: "4px", background: "rgba(20, 20, 20, 0.88)", color: "#fff", fontSize: "12px", cursor: "pointer" });
+        panToggle.addEventListener("click", () => {
+          const panMode = iframe.style.pointerEvents !== "none";
+          iframe.style.pointerEvents = panMode ? "none" : "auto";
+          panToggle.textContent = game.i18n.localize(panMode ? "htmltoscene.scenesettings.panCanvas.interact" : "htmltoscene.scenesettings.panCanvas.enable");
+          panToggle.title = panToggle.textContent;
+          panToggle.setAttribute("aria-pressed", String(panMode));
+        });
+        viewport.append(panToggle);
+        this._iFrameWrapperNode = viewport;
+        elementToInsert = viewport;
       }
-      const anchorId = this._diceSoNiceInstalled
-        ? "dice-box-canvas"
-        : "pause";
+      const anchorId = this._diceSoNiceInstalled ? "dice-box-canvas" : "pause";
       const anchor = document.getElementById(anchorId);
-
-      if (anchor?.parentElement) {
-        anchor.parentElement.insertBefore(iframe, anchor);
-      } else {
-        document.body.append(iframe);
-      }
-
-      // V14 serves local HTML as text/plain. This V14 renderer therefore
-      // supports HTTPS-hosted pages only and intentionally provides no
-      // cross-origin access to Foundry data or the iframe document.
+      if (anchor?.parentElement) anchor.parentElement.insertBefore(elementToInsert, anchor);
+      else document.body.append(elementToInsert);
+      this.updateDimensions();
+      // V14 serves local HTML as text/plain. Only HTTPS-hosted pages are supported.
+      // The external origin receives no access to Foundry data or the iframe document.
       Hooks.call("htmlToSceneReady", this);
+      if (this.iFrameRefreshRate > 0) this._refreshingInterval = setInterval(() => this.refreshIFrame(), this.iFrameRefreshRate);
+    };
 
-      if (this.iFrameRefreshRate > 0) {
-        this._refreshingInterval = setInterval(() => {
-          this.refreshIFrame();
-        }, this.iFrameRefreshRate);
-      }
+    HTMLToScene.isSidebarVisible = function () {
+      if (this.rightDisabled) return false;
+      const sidebar = document.getElementById("ui-right");
+      if (!sidebar) return false;
+      const style = getComputedStyle(sidebar);
+      const rect = sidebar.getBoundingClientRect();
+      return style.display !== "none" && style.visibility !== "hidden" && Number(style.opacity) !== 0 && rect.width > 0 && rect.right > 0 && rect.left < window.innerWidth;
     };
 
     HTMLToScene.calcSpacedWidth = function () {
-      const rightControls = document.getElementById("ui-right");
-      const rightWidth = rightControls?.offsetWidth ?? 0;
-      const viewportWidth =
-        window.innerWidth ||
-        document.documentElement.clientWidth ||
-        document.body.clientWidth;
-      return Math.max(0, viewportWidth - rightWidth);
+      const viewportWidth = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
+      const sidebar = document.getElementById("ui-right");
+      if (!this.isSidebarVisible() || !sidebar) return viewportWidth;
+      return Math.max(0, Math.min(viewportWidth, sidebar.getBoundingClientRect().left));
+    };
+
+    HTMLToScene.updateFixedViewport = function () {
+      const wrapper = this._iFrameWrapperNode;
+      const iframe = this._iFrameNode;
+      const canvas = globalThis.canvas;
+      const canvasView = canvas?.app?.view ?? canvas?.app?.renderer?.canvas ?? canvas?.app?.renderer?.view;
+      if (!wrapper || !iframe || !canvasView || typeof canvas?.clientCoordinatesFromCanvas !== "function") return;
+      const bounds = canvasView.getBoundingClientRect();
+      const origin = canvas.clientCoordinatesFromCanvas({ x: 0, y: 0 });
+      const scale = canvas.stage?.scale;
+      if (!bounds.width || !bounds.height || !origin || !scale) { wrapper.style.display = "none"; return; }
+      wrapper.style.display = "block";
+      wrapper.style.left = bounds.left + "px";
+      wrapper.style.top = bounds.top + "px";
+      wrapper.style.width = bounds.width + "px";
+      wrapper.style.height = bounds.height + "px";
+      iframe.style.width = this.viewportWidth + "px";
+      iframe.style.height = this.viewportHeight + "px";
+      const offsetX = origin.x - bounds.left;
+      const offsetY = origin.y - bounds.top;
+      iframe.style.transform = "matrix(" + [scale.x, 0, 0, scale.y, offsetX, offsetY].join(", ") + ")";
     };
 
     HTMLToScene.updateDimensions = function () {
-      if (this.enabled && this.spaceRight && !this.rightDisabled) {
-        const iframe = document.getElementById("html-to-scene");
-        if (!iframe) return;
-        iframe.style.width = this.calcSpacedWidth() + "px";
-        iframe.style.height = "100%";
-      }
+      if (!this.enabled) return;
+      if (this.viewportMode === "fixed") { this.updateFixedViewport(); return; }
+      const iframe = this._iFrameNode;
+      if (!iframe) return;
+      iframe.style.width = this.spaceRight ? this.calcSpacedWidth() + "px" : "100%";
+      iframe.style.height = "100%";
     };
+
+    if (!HTMLToSceneV14.resizeHandlerInstalled) {
+      window.addEventListener("resize", () => { if (HTMLToScene.enabled) HTMLToScene.updateDimensions(); });
+      HTMLToSceneV14.resizeHandlerInstalled = true;
+    }
 
     HTMLToScene.pauseControl = function () {
       if (!this.enabled) return;
@@ -294,13 +341,14 @@ class HTMLToSceneV14 {
 
     HTMLToScene.swapPosition = function (nodeId) {
       const otherNode = document.getElementById(nodeId);
-      if (!otherNode || !this._iFrameNode) return;
+      const iframeLayer = this._iFrameWrapperNode ?? this._iFrameNode;
+      if (!otherNode || !iframeLayer) return;
       const zIndex = Number.parseInt(
         getComputedStyle(otherNode).getPropertyValue("z-index"),
         10
       );
       if (Number.isFinite(zIndex)) {
-        this._iFrameNode.style.zIndex = String(zIndex - 1);
+        iframeLayer.style.zIndex = String(zIndex - 1);
       }
     };
   }
@@ -443,6 +491,8 @@ class HTMLToSceneV14 {
     };
 
     HTMLToScene.restoreUI = function () {
+      this._iFrameWrapperNode?.remove();
+      this._iFrameWrapperNode = null;
       this._iFrameNode?.remove();
       this._iFrameNode = null;
       this.FoundryVTTAccess = null;

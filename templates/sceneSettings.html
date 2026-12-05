@@ -18,6 +18,24 @@
 		<p class="notes"><b>{{ localize "htmltoscene.scenesettings.recommendationtip" }}</b>{{ localize "htmltoscene.scenesettings.fileLoc.tip" }}
 		</p>
 	</div>
+	<div class="form-group">
+		<label>{{ localize "htmltoscene.scenesettings.viewportMode.name" }}</label>
+		<select name="flags.htmltoscene.viewportMode" data-dtype="String" class="htmltosceneEnabledOnly">
+			<option value="full" {{#unless (eq viewportMode "fixed")}}selected{{/unless}}>{{ localize "htmltoscene.scenesettings.viewportMode.full" }}</option>
+			<option value="fixed" {{#if (eq viewportMode "fixed")}}selected{{/if}}>{{ localize "htmltoscene.scenesettings.viewportMode.fixed" }}</option>
+		</select>
+		<p class="notes">{{ localize "htmltoscene.scenesettings.viewportMode.desc" }}</p>
+	</div>
+	<div class="form-group htmltosceneFixedDimensions" style="flex-direction:column">
+		<label>{{ localize "htmltoscene.scenesettings.viewportResolution.name" }}</label>
+		<div class="form-fields">
+			<label>{{ localize "htmltoscene.scenesettings.viewportResolution.width" }}</label>
+			<input type="number" min="1" step="1" name="flags.htmltoscene.viewportWidth" data-dtype="Number" value="{{viewportWidth}}" class="htmltosceneEnabledOnly"/>
+			<label>{{ localize "htmltoscene.scenesettings.viewportResolution.height" }}</label>
+			<input type="number" min="1" step="1" name="flags.htmltoscene.viewportHeight" data-dtype="Number" value="{{viewportHeight}}" class="htmltosceneEnabledOnly"/>
+		</div>
+		<p class="notes">{{ localize "htmltoscene.scenesettings.viewportResolution.desc" }}</p>
+	</div>
 	<p style="text-align:center;font-weight: bold;padding-right:30px">{{ localize "htmltoscene.scenesettings.uisettings" }}</p>
 	<hr>
 	<div class="form-group">
