@@ -458,15 +458,15 @@ class HTMLToSceneV14 {
     const activeIds = new Set();
 
     for (const tile of tiles) {
-      const document = tile?.document;
-      const id = document?.id;
+      const tileDocument = tile?.document;
+      const id = tileDocument?.id;
       if (!id) continue;
 
       let rawUrl = "";
       try {
-        rawUrl = document.getFlag("html-to-scene", "url") ?? "";
+        rawUrl = tileDocument.getFlag("html-to-scene", "url") ?? "";
       } catch {
-        rawUrl = document.flags?.["html-to-scene"]?.url ?? "";
+        rawUrl = tileDocument.flags?.["html-to-scene"]?.url ?? "";
       }
       const pageUrl = this.getExternalPageUrl(rawUrl);
       if (!pageUrl || tile.isVisible === false) continue;
@@ -474,7 +474,7 @@ class HTMLToSceneV14 {
       activeIds.add(id);
       let entry = this.tileViewportFrames.get(id);
       if (!entry) {
-        const iframe = document.createElement("iframe");
+        const iframe = globalThis.document.createElement("iframe");
         iframe.id = "html-to-scene-tile-" + id;
         iframe.title = "HTML viewport tile " + id;
         iframe.src = pageUrl.href;
@@ -491,8 +491,36 @@ class HTMLToSceneV14 {
           pointerEvents: "auto",
           background: "transparent"
         });
-        this.ensureTileViewportLayer().append(iframe);
-        entry = { iframe, url: pageUrl.href };
+        const button = globalThis.document.createElement("button");
+        button.type = "button";
+        button.className = "htmltoscene-tile-pan-toggle";
+        button.textContent = game.i18n.localize("htmltoscene.tileViewport.pan");
+        button.title = button.textContent;
+        Object.assign(button.style, {
+          position: "absolute",
+          zIndex: "3",
+          pointerEvents: "auto",
+          padding: "3px 7px",
+          border: "1px solid #777",
+          borderRadius: "3px",
+          background: "rgba(20, 20, 20, 0.88)",
+          color: "#fff",
+          fontSize: "11px",
+          lineHeight: "1.4",
+          cursor: "pointer"
+        });
+        button.addEventListener("click", () => {
+          const panMode = iframe.style.pointerEvents !== "none";
+          iframe.style.pointerEvents = panMode ? "none" : "auto";
+          button.textContent = game.i18n.localize(
+            panMode ? "htmltoscene.tileViewport.interact" : "htmltoscene.tileViewport.pan"
+          );
+          button.title = button.textContent;
+          button.setAttribute("aria-pressed", String(panMode));
+        });
+        const layer = this.ensureTileViewportLayer();
+        layer.append(iframe, button);
+        entry = { iframe, button, url: pageUrl.href };
         this.tileViewportFrames.set(id, entry);
       } else if (entry.url !== pageUrl.href) {
         entry.iframe.src = pageUrl.href;
@@ -554,7 +582,13 @@ class HTMLToSceneV14 {
       const angle = Math.atan2(matrix.b, matrix.a);
       const width = Math.max(1, Number(tile.document.width) || 1);
       const height = Math.max(1, Number(tile.document.height) || 1);
+      const renderedWidth = width * scaleX * ratioX;
+      const renderedHeight = height * scaleY * ratioY;
 
+      Object.assign(entry.button.style, {
+        left: (centerX - renderedWidth / 2 + 4) + "px",
+        top: (centerY - renderedHeight / 2 + 4) + "px"
+      });
       Object.assign(entry.iframe.style, {
         display: "block",
         width: width + "px",
@@ -573,11 +607,15 @@ class HTMLToSceneV14 {
     const entry = this.tileViewportFrames.get(id);
     if (!entry) return;
     entry.iframe.remove();
+    entry.button?.remove();
     this.tileViewportFrames.delete(id);
   }
 
   static removeTileViewportLayer() {
-    for (const entry of this.tileViewportFrames.values()) entry.iframe.remove();
+    for (const entry of this.tileViewportFrames.values()) {
+      entry.iframe.remove();
+      entry.button?.remove();
+    }
     this.tileViewportFrames.clear();
     this.tileViewportLayer?.remove();
     this.tileViewportLayer = null;
