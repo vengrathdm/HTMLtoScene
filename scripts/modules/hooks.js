@@ -21,9 +21,16 @@ class HTMLToSceneHooks {
 		});
 		Hooks.on('lightingRefresh', () => HTMLToScene.updateSceneControls()); //renderSceneControls happens before the scene data is loaded
 
-		Hooks.on('renderSceneConfig', (...args) =>
-			HTMLToScene.renderSceneConfig(...args)
-		);
+		// SceneConfig is an ApplicationV2 in Foundry V14. ApplicationV2
+		// dispatches renderApplicationV2 rather than the legacy
+		// renderSceneConfig hook, so listen for the V2 event and filter the
+		// application type before mounting this module's settings.
+		Hooks.on('renderApplicationV2', (application, element, context) => {
+			const SceneConfig = globalThis.foundry?.applications?.sheets?.SceneConfig;
+			if (SceneConfig && application instanceof SceneConfig) {
+				HTMLToScene.renderSceneConfig(application, element, context);
+			}
+		});
 
 		Hooks.on('collapseSidebar', () => HTMLToScene.updateDimensions());
 
