@@ -50,6 +50,22 @@ When enabled, the configured world macros are looked up by name and executed for
 
 The namespaced aliases `htmlToScene:ready`, `htmlToScene:iframeReady`, and `htmlToScene:iframeUpdated` are also emitted.
 
+For pages that do not use the legacy `FoundryVTT` object, the iframe can signal callbacks with same-origin messages:
+
+```js
+window.parent.postMessage(
+  { channel: "html-to-scene", version: 1, type: "ready" },
+  window.location.origin
+);
+
+window.parent.postMessage(
+  { channel: "html-to-scene", version: 1, type: "updated", payload: { status: "updated" } },
+  window.location.origin
+);
+```
+
+Only messages from the active iframe and the Foundry page's own origin are accepted. Do not send secrets in the payload.
+
 ## Security
 
 An iframe runs executable HTML and JavaScript. Only load pages you control or trust. Enabling the legacy bridge gives that page access to the Foundry game object and selected application globals with the current user's permissions. Never enable it for an untrusted external website. External pages remain subject to browser same-origin policy and may refuse to load in an iframe through their CSP or X-Frame-Options headers.
