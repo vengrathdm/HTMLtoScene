@@ -115,6 +115,13 @@
 				"name": "Manejo Pesado Del Logo De FoundryVTT",
 				"hint": "Cuando se desactiva, hace que HTMLToScene esconda el logo únicamente cuando sea necesario. (No se mostrará en un cambio de escena. Permitiendo esto alguna compatibilidad con modulos y temas que alteren el logo que normalmente no funcionan)"
 			}
+		},
+		"tileViewport": {
+			"label": "URL de la ventana HTML",
+			"placeholder": "URL HTTPS de una página HTML alojada externamente",
+			"hint": "Muestra esta página dentro del mosaico. La ventana sigue la posición, el tamaño, la rotación, el desplazamiento y el zoom del mosaico.",
+			"pan": "Mover lienzo",
+			"interact": "Interactuar"
 		}
 	}
 }
