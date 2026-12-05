@@ -126,7 +126,7 @@ class FoundryVTTInterface {
 	}
 	// Playlist
 	static get Playlist() {
-		return globalThis.Playlist;
+		return globalThis.Playlist ?? globalThis.foundry?.documents?.Playlist;
 	}
 	static get Playlists() {
 		return globalThis.Playlists;
@@ -152,13 +152,13 @@ class FoundryVTTInterface {
 	}
 	// Scene
 	static get Scene() {
-		return globalThis.Scene;
+		return globalThis.Scene ?? globalThis.foundry?.documents?.Scene;
 	}
 	static get Scenes() {
 		return globalThis.Scenes;
 	}
 	static get SceneConfig() {
-		return globalThis.SceneConfig;
+		return globalThis.SceneConfig ?? globalThis.foundry?.applications?.sheets?.SceneConfig;
 	}
 	static get SceneDirectory() {
 		return globalThis.SceneDirectory;
@@ -188,13 +188,13 @@ class FoundryVTTInterface {
 	}
 	//Application Building Blocks
 	static get Application() {
-		return globalThis.Application;
+		return globalThis.Application ?? globalThis.foundry?.applications?.api?.ApplicationV2;
 	}
 	static get FormApplication() {
 		return globalThis.FormApplication;
 	}
 	static get DocumentSheet() {
-		return globalThis.DocumentSheet;
+		return globalThis.DocumentSheet ?? globalThis.foundry?.applications?.api?.DocumentSheetV2;
 	}
 	static get Dialog() {
 		return globalThis.Dialog;
