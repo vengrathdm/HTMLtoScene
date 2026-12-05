@@ -44,24 +44,24 @@
 		<label>{{ localize "htmltoscene.scenesettings.keepBottomControls.name" }}</label>
 		<select name="flags.htmltoscene.keepBottomControls" class="htmltosceneMinUIOnly htmltosceneEnabledOnly"
 			data-dtype="Number" {{#unless minUI}} disabled {{/unless}} {{#unless enable}} disabled {{/unless}}>
-			{{#select flags.htmltoscene.keepBottomControls}}
-			<option value=0 {{#ifEquals keepBottomControls 0}} selected{{/ifEquals}}>{{ localize
+			
+			<option value=0 {{#if (eq keepBottomControls 0)}} selected{{/if}}>{{ localize
 				"htmltoscene.scenesettings.keepBottomControls.values.defaultnone" }}</option>
-			<option value=1 {{#ifEquals keepBottomControls 1}} selected{{/ifEquals}}>{{ localize
+			<option value=1 {{#if (eq keepBottomControls 1)}} selected{{/if}}>{{ localize
 				"htmltoscene.scenesettings.keepBottomControls.values.macrobaronly" }}</option>
-			<option value=2 {{#ifEquals keepBottomControls 2}} selected{{/ifEquals}}>{{ localize
+			<option value=2 {{#if (eq keepBottomControls 2)}} selected{{/if}}>{{ localize
 				"htmltoscene.scenesettings.keepBottomControls.values.camerasonly" }}</option>
-			<option value=3 {{#ifEquals keepBottomControls 3}} selected{{/ifEquals}}>{{ localize
+			<option value=3 {{#if (eq keepBottomControls 3)}} selected{{/if}}>{{ localize
 				"htmltoscene.scenesettings.keepBottomControls.values.both" }}</option>
-			<option value=4 {{#ifEquals keepBottomControls 4}} selected{{/ifEquals}}>{{ localize
+			<option value=4 {{#if (eq keepBottomControls 4)}} selected{{/if}}>{{ localize
 					"htmltoscene.scenesettings.keepBottomControls.values.macroplusfps" }}</option>
-			<option value=5 {{#ifEquals keepBottomControls 5}} selected{{/ifEquals}}>{{ localize
+			<option value=5 {{#if (eq keepBottomControls 5)}} selected{{/if}}>{{ localize
 				"htmltoscene.scenesettings.keepBottomControls.values.cameraplusfps" }}</option>
-			<option value=6 {{#ifEquals keepBottomControls 6}} selected{{/ifEquals}}>{{ localize
+			<option value=6 {{#if (eq keepBottomControls 6)}} selected{{/if}}>{{ localize
 				"htmltoscene.scenesettings.keepBottomControls.values.bothplusfps" }}</option>
-			<option value=7 {{#ifEquals keepBottomControls 7}} selected{{/ifEquals}}>{{ localize
+			<option value=7 {{#if (eq keepBottomControls 7)}} selected{{/if}}>{{ localize
 				"htmltoscene.scenesettings.keepBottomControls.values.fpsonly" }}</option>
-			{{/select}}
+			
 		</select>
 		<p class="notes">{{ localize "htmltoscene.scenesettings.keepBottomControls.desc" }}</p>
 	</div>
@@ -117,20 +117,20 @@
 		<label>{{ localize "htmltoscene.scenesettings.dataUpdateRate.name" }}</label>
 		<select name="flags.htmltoscene.dataUpdateRate" data-dtype="Number" class="htmltosceneEnabledOnly"
 			{{#unless passData}} disabled {{/unless}} {{#unless enable}} disabled {{/unless}} id="dataUpdateRateID">
-			{{#select flags.htmltoscene.dataUpdateRate}}
-			<option value=0 {{#ifEquals dataUpdateRate 0}} selected{{/ifEquals}}>
+			
+			<option value=0 {{#if (eq dataUpdateRate 0)}} selected{{/if}}>
 				{{ localize "htmltoscene.scenesettings.dataUpdateRate.values.default" }}</option>
-			<option value=1 {{#ifEquals dataUpdateRate 1}} selected{{/ifEquals}}>
+			<option value=1 {{#if (eq dataUpdateRate 1)}} selected{{/if}}>
 				{{ localize "htmltoscene.scenesettings.dataUpdateRate.values.fivesec" }}</option>
-			<option value=2 {{#ifEquals dataUpdateRate 2}} selected{{/ifEquals}}>
+			<option value=2 {{#if (eq dataUpdateRate 2)}} selected{{/if}}>
 				{{ localize "htmltoscene.scenesettings.dataUpdateRate.values.onesec" }}</option>
-			<option value=3 {{#ifEquals dataUpdateRate 3}} selected{{/ifEquals}}>
+			<option value=3 {{#if (eq dataUpdateRate 3)}} selected{{/if}}>
 				{{ localize "htmltoscene.scenesettings.dataUpdateRate.values.halfsec" }}</option>
-			<option value=4 {{#ifEquals dataUpdateRate 4}} selected{{/ifEquals}}>
+			<option value=4 {{#if (eq dataUpdateRate 4)}} selected{{/if}}>
 				{{ localize "htmltoscene.scenesettings.dataUpdateRate.values.cuarterofasec" }}</option>
-			<option value=5 {{#ifEquals dataUpdateRate 5}} selected{{/ifEquals}}>
+			<option value=5 {{#if (eq dataUpdateRate 5)}} selected{{/if}}>
 				{{ localize "htmltoscene.scenesettings.dataUpdateRate.values.realtime" }}</option>
-			{{/select}}
+			
 		</select>
 		<p class="notes">{{ localize "htmltoscene.scenesettings.dataUpdateRate.desc" }}</p>
 		<p class="notes"><b>{{ localize "htmltoscene.scenesettings.warningtip" }}</b>{{ localize "htmltoscene.scenesettings.dataUpdateRate.tip" }}
@@ -139,20 +139,20 @@
 		<label>{{ localize "htmltoscene.scenesettings.iFrameRefreshRate.name" }}</label>
 		<select name="flags.htmltoscene.iFrameRefreshRate" class="htmltosceneEnabledOnly" data-dtype="Number"
 			{{#unless enable}} disabled {{/unless}}>
-			{{#select flags.htmltoscene.iFrameRefreshRate}}
-			<option value=0 {{#ifEquals iFrameRefreshRate 0}} selected{{/ifEquals}}>{{ localize
+			
+			<option value=0 {{#if (eq iFrameRefreshRate 0)}} selected{{/if}}>{{ localize
 				"htmltoscene.scenesettings.iFrameRefreshRate.values.defaultnone" }}</option>
-			<option value=60000 {{#ifEquals iFrameRefreshRate 60000}} selected{{/ifEquals}}>{{ localize
+			<option value=60000 {{#if (eq iFrameRefreshRate 60000)}} selected{{/if}}>{{ localize
 				"htmltoscene.scenesettings.iFrameRefreshRate.values.oneminute" }}</option>
-			<option value=30000 {{#ifEquals iFrameRefreshRate 30000}} selected{{/ifEquals}}>{{ localize
+			<option value=30000 {{#if (eq iFrameRefreshRate 30000)}} selected{{/if}}>{{ localize
 				"htmltoscene.scenesettings.iFrameRefreshRate.values.thirtyseconds" }}</option>
-			<option value=15000 {{#ifEquals iFrameRefreshRate 15000}} selected{{/ifEquals}}>{{ localize
+			<option value=15000 {{#if (eq iFrameRefreshRate 15000)}} selected{{/if}}>{{ localize
 				"htmltoscene.scenesettings.iFrameRefreshRate.values.fifteenseconds" }}</option>
-			<option value=10000 {{#ifEquals iFrameRefreshRate 10000}} selected{{/ifEquals}}>{{ localize
+			<option value=10000 {{#if (eq iFrameRefreshRate 10000)}} selected{{/if}}>{{ localize
 				"htmltoscene.scenesettings.iFrameRefreshRate.values.tenseconds" }}</option>
-			<option value=5000 {{#ifEquals iFrameRefreshRate 5000}} selected{{/ifEquals}}>{{ localize
+			<option value=5000 {{#if (eq iFrameRefreshRate 5000)}} selected{{/if}}>{{ localize
 				"htmltoscene.scenesettings.iFrameRefreshRate.values.fiveseconds" }}</option>
-			{{/select}}
+			
 		</select>
 		<p class="notes">{{ localize "htmltoscene.scenesettings.iFrameRefreshRate.desc" }}</p>
 		<p class="notes">
