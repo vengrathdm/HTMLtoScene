@@ -45,7 +45,7 @@
 			},
 			"spaceRight": {
 				"name": "Respeta El Espacio De La Barra Lateral",
-				"desc": "Añade un espacio en blanco bajo la barra lateral.",
+				"desc": "Mantiene la página de lienzo completo dentro del espacio disponible a la izquierda de la barra lateral visible.",
 				"tip": "Puedes cambiar el color del fondo de la escena para cambiar el color que se muestra bajo los controles."
 			},
 			"rightDisabled": {
