@@ -1,5 +1,7 @@
 import { FLAG_SCOPE, DEFAULTS } from "./constants.js";
 
+const TAB_ID = "htmltoscene";
+
 export function getSceneSettings(scene) {
   return foundry.utils.mergeObject(
     foundry.utils.deepClone(DEFAULTS),
@@ -9,32 +11,43 @@ export function getSceneSettings(scene) {
 }
 
 export function registerSceneConfig() {
-  Hooks.on("renderSceneConfig", (app, html) => {
-    const root = html instanceof HTMLElement ? html : html?.[0];
-    const nav = root?.querySelector("nav.tabs");
-    const form = root?.querySelector("form");
-    if (!root || !nav || !form || root.querySelector("[data-html-to-scene-tab]")) return;
+  // Foundry V14 uses ApplicationV2 tabs declared on the SceneConfig class.
+  const SceneConfig = foundry.applications?.sheets?.SceneConfig;
+  if (SceneConfig?.TABS?.sheet?.tabs) {
+    const tabs = foundry.utils.deepClone(SceneConfig.TABS);
+    if (!tabs.sheet.tabs.some(tab => tab.id === TAB_ID)) {
+      tabs.sheet.tabs.push({
+        id: TAB_ID,
+        icon: "fa-solid fa-file-code",
+        label: "HTML to Scene"
+      });
+      SceneConfig.TABS = tabs;
+    }
+  } else {
+    console.error("[HTML to Scene] Could not register the SceneConfig tab: Foundry SceneConfig.TABS was unavailable.");
+  }
 
-    const id = "htmltoscene";
-    const tab = document.createElement("a");
-    tab.className = "item";
-    tab.dataset.tab = id;
-    tab.dataset.group = "sheet";
-    tab.dataset.htmlToSceneTab = "true";
-    tab.innerHTML = '<i class="fas fa-file-code" aria-hidden="true"></i> HTML to Scene';
-    nav.append(tab);
+  Hooks.on("renderSceneConfig", (app, element) => {
+    const root = element instanceof HTMLElement ? element : app.element;
+    if (!root || root.querySelector("[data-html-to-scene-pane]")) return;
 
-    const pane = document.createElement("div");
+    // ApplicationV2 supplies the rendered element, and its document form may
+    // be exposed either directly or through the application form accessor.
+    const form = root.matches?.("form") ? root : root.querySelector("form") ?? app.form;
+    const host = form ?? root.querySelector(".window-content") ?? root;
+    const pane = document.createElement("section");
     pane.className = "tab html-to-scene-settings";
-    pane.dataset.tab = id;
+    pane.dataset.tab = TAB_ID;
     pane.dataset.group = "sheet";
+    pane.dataset.htmlToScenePane = "true";
     pane.innerHTML = fields(getSceneSettings(app.document));
-    const tabContainer = root.querySelector(".tab[data-tab]")?.parentElement ?? form;
-    tabContainer.append(pane);
+    host.append(pane);
 
-    tab.addEventListener("click", event => {
+    // Keep a defensive click handler for themes or systems that customize tabs.
+    const tab = root.querySelector(`[data-tab="${TAB_ID}"][data-group="sheet"]`);
+    tab?.addEventListener("click", event => {
       event.preventDefault();
-      if (typeof app.changeTab === "function") app.changeTab(id, "sheet");
+      app.changeTab?.(TAB_ID, "sheet");
     });
   });
 }
