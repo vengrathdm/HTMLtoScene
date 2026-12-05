@@ -132,6 +132,14 @@ export class SceneViewController {
       if (settings.rightDisabled) this.setVisibility("#ui-right", false);
     }
 
+    if (settings.keepPlayerList) {
+      this.setVisibility("#ui-left", true);
+      this.setVisibility("#logo", false);
+      this.setVisibility("#controls", false);
+      this.setVisibility("#players", true);
+    }
+    if (!game.settings.get(MODULE_ID, "showFoundryLogo")) this.setVisibility("#logo", false);
+
     if (settings.hidePaused) this.setVisibility("#pause", false);
     else this.setVisibility("#pause", Boolean(game.paused));
     this.setVisibility("#smalltime-app", !settings.hideSmallTime);
