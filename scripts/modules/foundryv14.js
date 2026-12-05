@@ -6,10 +6,9 @@ const SCENE_SETTINGS_TEMPLATE =
 /**
  * Foundry VTT 14 compatibility layer.
  *
- * The module's original scene settings template and document flags are kept,
- * but the settings are mounted into SceneConfig's ApplicationV2 Basics tab.
- * The UI helpers below use the DOM directly so the module no longer depends
- * on Foundry's legacy global jQuery object.
+ * The module's scene settings are added as a dedicated native ApplicationV2
+ * tab on SceneConfig. The UI helpers below use the DOM directly so the module
+ * no longer depends on Foundry's legacy global jQuery object.
  */
 class HTMLToSceneV14 {
   static sceneSettingsTemplate = null;
@@ -23,6 +22,7 @@ class HTMLToSceneV14 {
       viewportHeight: { configurable: true, get() { return Math.max(1, Number(this.flags.htmltoscene?.viewportHeight) || 1080); } }
     });
 
+    this.registerSceneConfigTab();
     this.patchInitialization();
     this.patchSceneConfiguration();
     this.patchSceneRendering();
@@ -51,6 +51,13 @@ class HTMLToSceneV14 {
         });
       return result;
     };
+  }
+
+  static registerSceneConfigTab() {
+    const SceneConfig = globalThis.foundry?.applications?.sheets?.SceneConfig;
+    const tabs = SceneConfig?.TABS?.sheet?.tabs;
+    if (!Array.isArray(tabs) || tabs.some((tab) => tab.id === "htmltoscene")) return;
+    tabs.push({ id: "htmltoscene", icon: "fa-solid fa-file-code", label: "htmltoscene.scenesettings.tab" });
   }
 
   static patchSceneConfiguration() {
@@ -108,8 +115,7 @@ class HTMLToSceneV14 {
 
       if (!panel) return;
 
-      // A V2 sheet owns its tab navigation. Mount our controls inside the
-      // native Basics tab rather than creating a legacy ApplicationV1 tab.
+      // Mount the module settings in their own native SceneConfig tab.
       panel.classList.remove("tab");
       panel.removeAttribute("data-tab");
       panel.querySelectorAll("script").forEach((script) => script.remove());
@@ -117,10 +123,35 @@ class HTMLToSceneV14 {
         node.removeAttribute("onclick");
       });
 
-      const basicsTab = Array.from(root.querySelectorAll("[data-tab='basics']")).find(
+      const navigation = root.querySelector('.tabs[data-group="sheet"], nav[data-group="sheet"]');
+      const basicsTab = Array.from(root.querySelectorAll('[data-tab="basics"]')).find(
         (node) => !node.matches("button, a, [role='tab']")
       );
-      const target = basicsTab ?? root.querySelector("form") ?? root;
+      const basicsSection = basicsTab?.closest("section.tab") ?? basicsTab;
+      if (!navigation || !basicsSection) {
+        console.error("HTML to Scene | Could not find SceneConfig's native sheet tab navigation.");
+        return;
+      }
+
+      if (!navigation.querySelector('[data-tab="htmltoscene"]')) {
+        const tabButton = document.createElement("button");
+        tabButton.type = "button";
+        tabButton.className = "item";
+        tabButton.dataset.action = "tab";
+        tabButton.dataset.group = "sheet";
+        tabButton.dataset.tab = "htmltoscene";
+        tabButton.innerHTML =
+          '<i class="fa-solid fa-file-code" aria-hidden="true"></i> ' +
+          game.i18n.localize("htmltoscene.scenesettings.tab");
+        navigation.append(tabButton);
+      }
+
+      const tabPanel = document.createElement("section");
+      tabPanel.className = "tab";
+      tabPanel.dataset.group = "sheet";
+      tabPanel.dataset.tab = "htmltoscene";
+      tabPanel.append(panel);
+      basicsSection.parentElement.insertBefore(tabPanel, basicsSection.nextSibling);
 
       const heading = document.createElement("h3");
       heading.className = "form-header";
@@ -129,7 +160,6 @@ class HTMLToSceneV14 {
         game.i18n.localize("htmltoscene.modulename");
       panel.prepend(heading);
       panel.classList.add("html-to-scene-v14-settings");
-      target.append(panel);
 
       this.bindSceneSettings(panel, application);
     };
