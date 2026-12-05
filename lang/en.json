@@ -45,7 +45,7 @@
 			},
 			"spaceRight": {
 				"name": "Respect Sidebar's Space",
-				"desc": "Adds an empty space under the sidebar.",
+				"desc": "Keeps the Full Canvas page within the available width to the left of the visible sidebar.",
 				"tip": "You can change the color of the canvas' background color to affect the color behind the controls."
 			},
 			"rightDisabled": {
