@@ -33,136 +33,106 @@ class HTMLToSceneV14 {
   static patchInitialization() {
     const originalInit = HTMLToScene.init;
     HTMLToScene.init = function (...args) {
-      // Register settings synchronously during Foundry's init hook. Template
-      // loading is asynchronous and must not delay or race core registration.
-      const result = originalInit.apply(this, args);
-      const handlebars = globalThis.foundry?.applications?.handlebars;
-      const load = handlebars?.loadTemplates ?? globalThis.loadTemplates;
-      if (typeof load !== "function") {
-        console.error("HTML to Scene | Foundry's Handlebars template loader is unavailable.");
-        return result;
-      }
-      load.call(handlebars, [SCENE_SETTINGS_TEMPLATE])
-        .then((templates) => {
-          HTMLToSceneV14.sceneSettingsTemplate = templates?.[0] ?? null;
-        })
-        .catch((error) => {
-          console.error("HTML to Scene | Failed to load the scene settings template.", error);
-        });
-      return result;
+      // Foundry's application classes are available by the init hook.
+      HTMLToSceneV14.registerSceneConfigTab();
+      HTMLToSceneV14.patchSceneConfiguration();
+      return originalInit.apply(this, args);
     };
   }
 
   static registerSceneConfigTab() {
     const SceneConfig = globalThis.foundry?.applications?.sheets?.SceneConfig;
-    const tabs = SceneConfig?.TABS?.sheet?.tabs;
-    if (!Array.isArray(tabs) || tabs.some((tab) => tab.id === "htmltoscene")) return;
-    tabs.push({ id: "htmltoscene", icon: "fa-solid fa-file-code", label: "htmltoscene.scenesettings.tab" });
+    if (!SceneConfig) return;
+
+    // Extend SceneConfig's native ApplicationV2 tab and part registries.
+    // The part template itself renders the settings; no DOM relocation hook
+    // is required.
+    const tabs = SceneConfig.TABS ?? {};
+    const sheet = tabs.sheet ?? { tabs: [], initial: "basics" };
+    const entries = sheet.tabs ?? [];
+    if (!entries.some((tab) => tab.id === "htmltoscene")) {
+      SceneConfig.TABS = {
+        ...tabs,
+        sheet: {
+          ...sheet,
+          tabs: [
+            ...entries,
+            {
+              id: "htmltoscene",
+              icon: "fa-solid fa-file-code",
+              label: "htmltoscene.scenesettings.tab"
+            }
+          ]
+        }
+      };
+    }
+
+    const parts = SceneConfig.PARTS ?? {};
+    if (!parts.htmltoscene) {
+      SceneConfig.PARTS = {
+        ...parts,
+        htmltoscene: {
+          template: SCENE_SETTINGS_TEMPLATE,
+          scrollable: [".htmltoscene-panel"]
+        }
+      };
+    }
   }
 
   static patchSceneConfiguration() {
-    HTMLToScene.renderSceneConfig = (application, element, context) => {
-      const root =
-        element instanceof HTMLElement
-          ? element
-          : element?.[0] instanceof HTMLElement
-            ? element[0]
-            : application?.element;
+    const SceneConfig = globalThis.foundry?.applications?.sheets?.SceneConfig;
+    const prototype = SceneConfig?.prototype;
+    if (!prototype) return;
 
-      if (!root) return;
-
-      const renderer = HTMLToSceneV14.sceneSettingsTemplate;
-      if (typeof renderer !== "function") {
-        console.error(
-          "HTML to Scene | The scene settings template was not loaded. Re-enable the module or refresh the world."
-        );
-        return;
-      }
-
-      const scene = application?.document ?? context?.document;
-      const savedFlags = scene?.flags?.htmltoscene ?? {};
-      const settings = {
-        enable: false,
-        fileLoc: "",
-        minUI: true,
-        keepTop: true,
-        keepPlayerList: false,
-        keepBottomControls: 0,
-        spaceRight: true,
-        rightDisabled: false,
-        viewportMode: "full",
-        viewportWidth: 1920,
-        viewportHeight: 1080,
-        hidePaused: false,
-        hideSmallTime: false,
-        hideBoard: false,
-        passData: false,
-        dataUpdateRate: 0,
-        iFrameRefreshRate: 0,
-        autoMacrosEnabled: false,
-        selfReadyMacroName: "",
-        iframeReadyMacroName: "",
-        iframeUpdatedMacroName: "",
-        ...savedFlags
+    // Add this module's saved scene flags to the native Handlebars context.
+    // SceneConfig then renders the settings as a first-class ApplicationV2
+    // part and submits their flags through its normal document form handler.
+    const originalPrepareContext = prototype._prepareContext;
+    if (typeof originalPrepareContext === "function" && !originalPrepareContext._htmlToSceneWrapped) {
+      const wrappedPrepareContext = async function (options) {
+        const context = await originalPrepareContext.call(this, options);
+        const savedFlags = this.document?.flags?.htmltoscene ?? {};
+        Object.assign(context, {
+          enable: false,
+          fileLoc: "",
+          minUI: true,
+          keepTop: true,
+          keepPlayerList: false,
+          keepBottomControls: 0,
+          spaceRight: true,
+          rightDisabled: false,
+          viewportMode: "full",
+          viewportWidth: 1920,
+          viewportHeight: 1080,
+          hidePaused: false,
+          hideSmallTime: false,
+          hideBoard: false,
+          passData: false,
+          dataUpdateRate: 0,
+          iFrameRefreshRate: 0,
+          autoMacrosEnabled: false,
+          selfReadyMacroName: "",
+          iframeReadyMacroName: "",
+          iframeUpdatedMacroName: "",
+          ...savedFlags
+        });
+        return context;
       };
+      wrappedPrepareContext._htmlToSceneWrapped = true;
+      prototype._prepareContext = wrappedPrepareContext;
+    }
 
-      const template = document.createElement("template");
-      template.innerHTML = renderer(settings).trim();
-
-      const panel =
-        template.content.querySelector(".tab[data-tab='htmltoscene']") ??
-        template.content.firstElementChild;
-
-      if (!panel) return;
-
-      // Mount the module settings in their own native SceneConfig tab.
-      panel.classList.remove("tab");
-      panel.removeAttribute("data-tab");
-      panel.querySelectorAll("script").forEach((script) => script.remove());
-      panel.querySelectorAll("[onclick]").forEach((node) => {
-        node.removeAttribute("onclick");
-      });
-
-      const navigation = root.querySelector('.tabs[data-group="sheet"], nav[data-group="sheet"]');
-      const basicsTab = Array.from(root.querySelectorAll('[data-tab="basics"]')).find(
-        (node) => !node.matches("button, a, [role='tab']")
-      );
-      const basicsSection = basicsTab?.closest("section.tab") ?? basicsTab;
-      if (!navigation || !basicsSection) {
-        console.error("HTML to Scene | Could not find SceneConfig's native sheet tab navigation.");
-        return;
-      }
-
-      if (!navigation.querySelector('[data-tab="htmltoscene"]')) {
-        const tabButton = document.createElement("button");
-        tabButton.type = "button";
-        tabButton.className = "item";
-        tabButton.dataset.action = "tab";
-        tabButton.dataset.group = "sheet";
-        tabButton.dataset.tab = "htmltoscene";
-        tabButton.innerHTML =
-          '<i class="fa-solid fa-file-code" aria-hidden="true"></i> ' +
-          game.i18n.localize("htmltoscene.scenesettings.tab");
-        navigation.append(tabButton);
-      }
-
-      const tabPanel = document.createElement("section");
-      tabPanel.className = "tab";
-      tabPanel.dataset.group = "sheet";
-      tabPanel.dataset.tab = "htmltoscene";
-      tabPanel.append(panel);
-      basicsSection.parentElement.insertBefore(tabPanel, basicsSection.nextSibling);
-
-      const heading = document.createElement("h3");
-      heading.className = "form-header";
-      heading.innerHTML =
-        '<i class="fa-solid fa-file-code" aria-hidden="true"></i> ' +
-        game.i18n.localize("htmltoscene.modulename");
-      panel.prepend(heading);
-      panel.classList.add("html-to-scene-v14-settings");
-
-      this.bindSceneSettings(panel, application);
-    };
+    // Re-attach the module's conditional control behavior after each render.
+    const originalOnRender = prototype._onRender;
+    if (typeof originalOnRender === "function" && !originalOnRender._htmlToSceneWrapped) {
+      const wrappedOnRender = async function (context, options) {
+        await originalOnRender.call(this, context, options);
+        const panel = this.element?.querySelector(".htmltoscene-panel");
+        if (panel) HTMLToSceneV14.bindSceneSettings(panel, this);
+      };
+      wrappedOnRender._htmlToSceneWrapped = true;
+      prototype._onRender = wrappedOnRender;
+    }
   }
 
   static bindSceneSettings(panel, application) {
