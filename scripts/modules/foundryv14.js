@@ -599,6 +599,12 @@ class HTMLToSceneV14 {
       const b = (p1.y - p0.y) / width;
       const cc = (p3.x - p0.x) / height;
       const d = (p3.y - p0.y) / height;
+
+      // The converted anchor corresponds to the Tile center. Shift the
+      // iframe origin back by half of its transformed dimensions so its
+      // top-left aligns with the Tile's top-left at every zoom/rotation.
+      const left = p0.x - (a * width + cc * height) / 2;
+      const top = p0.y - (b * width + d * height) / 2;
       Object.assign(entry.iframe.style, {
         display: "block",
         position: "absolute",
@@ -607,7 +613,7 @@ class HTMLToSceneV14 {
         left: "0",
         top: "0",
         transformOrigin: "0 0",
-        transform: "matrix(" + [a, b, cc, d, p0.x, p0.y].join(",") + ")",
+        transform: "matrix(" + [a, b, cc, d, left, top].join(",") + ")",
         opacity: String(Math.max(0, Math.min(1, Number(doc.alpha ?? 1))))
       });
     }
