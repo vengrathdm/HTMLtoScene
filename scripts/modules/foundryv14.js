@@ -538,8 +538,12 @@ class HTMLToSceneV14 {
   static updateTileViewports() {
     const canvas = globalThis.canvas;
     const layer = this.tileViewportLayer;
-    const view = canvas?.app?.view;
-    if (!layer || !layer.isConnected || !view) return;
+    // Foundry/PIXI versions expose the renderer canvas through different
+    // properties. If app.view is absent, the old guard returned before
+    // assigning iframe dimensions or a transform, making every viewport
+    // completely invisible.
+    const view = canvas?.app?.view ?? canvas?.app?.renderer?.canvas ?? canvas?.app?.renderer?.view;
+    if (!layer || !layer.isConnected || !view?.getBoundingClientRect) return;
 
     const rect = view.getBoundingClientRect();
     const rendererScreen = canvas.app?.renderer?.screen;
