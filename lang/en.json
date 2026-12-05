@@ -43,25 +43,21 @@
 			},
 			"spaceRight": {
 				"name": "Respect Sidebar's Space",
-				"desc": "Keeps the Full Canvas page within the available width to the left of the visible sidebar.",
-				"tip": "You can change the color of the canvas' background color to affect the color behind the controls."
+				"desc": "Keeps the Full Canvas page within the available width to the left of the visible sidebar."
 			},
 			"rightDisabled": {
 				"name": "Hide Sidebar",
-				"desc": "Hides the sidebar from the UI, enabling back the scene changer on the top. (Ideal if your group communicates via voice chat or doesn't need to throw dice).",
-				"tip": "You might want to have other scene visible to gain back normal FoundryVTT's controls. (If not, you can always disable this module for the current scene)."
+				"desc": "Hides the sidebar from the UI, enabling back the scene changer on the top. (Ideal if your group communicates via voice chat or doesn't need to throw dice)."
 			},
 			"viewportMode": {
 				"name": "Page Placement",
 				"full": "Full Canvas",
-				"fixed": "Fixed Resolution (Scene Coordinates)",
-				"desc": "Full Canvas fills the available canvas area. Fixed Resolution places the page at scene coordinates (0, 0) and makes it follow canvas pan and zoom."
+				"fixed": "Fixed Resolution (Scene Coordinates)"
 			},
 			"viewportResolution": {
 				"name": "Fixed Page Resolution",
 				"width": "Width (px)",
-				"height": "Height (px)",
-				"desc": "The page\u0027s size in scene pixels. The page can be panned out of view and zoomed like other scene content."
+				"height": "Height (px)"
 			},
 			"panCanvas": {
 				"enable": "Pan Canvas",
