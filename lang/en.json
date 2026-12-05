@@ -116,6 +116,10 @@
         "width": "Width (px)",
         "height": "Height (px)",
         "desc": "The page's size in scene pixels. The page can be panned out of view and zoomed like other scene content."
+      },
+      "panCanvas": {
+        "enable": "Pan Canvas",
+        "interact": "Interact with Page"
       }
     },
     "worldsettings": {
