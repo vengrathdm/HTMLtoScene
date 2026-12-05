@@ -545,70 +545,81 @@ class HTMLToSceneV14 {
 
   static updateTileViewports() {
     const canvas = globalThis.canvas;
-    const canvasView =
-      canvas?.app?.view ??
-      canvas?.app?.renderer?.canvas ??
-      canvas?.app?.renderer?.view;
     const layer = this.tileViewportLayer;
-    if (!layer || !layer.isConnected || !canvasView) return;
+    if (!layer || !layer.isConnected || !canvas?.clientCoordinatesFromCanvas) return;
 
-    const rect = canvasView.getBoundingClientRect();
-    const screen = canvas.app?.renderer?.screen;
-    const logicalWidth = Number(screen?.width) || Number(canvasView.width) || rect.width;
-    const logicalHeight = Number(screen?.height) || Number(canvasView.height) || rect.height;
-    if (!rect.width || !rect.height || !logicalWidth || !logicalHeight) {
-      layer.style.display = "none";
-      return;
-    }
-
-    const ratioX = rect.width / logicalWidth;
-    const ratioY = rect.height / logicalHeight;
+    // The overlay is fixed to the browser viewport. Foundry's conversion
+    // method accounts for the canvas stage pan, zoom, and canvas placement.
     Object.assign(layer.style, {
       display: "block",
-      left: rect.left + "px",
-      top: rect.top + "px",
-      width: rect.width + "px",
-      height: rect.height + "px"
+      left: "0",
+      top: "0",
+      width: "100vw",
+      height: "100vh"
     });
 
     for (const tile of this.getTilePlaceables()) {
       const id = tile?.document?.id;
       const entry = this.tileViewportFrames.get(id);
-      const mesh = tile?.mesh;
-      const bounds = mesh?.getBounds?.();
-      const matrix = mesh?.worldTransform;
-      if (!entry || !bounds || !matrix || tile.isVisible === false) continue;
+      const doc = tile?.document;
+      if (!entry || !doc || tile.isVisible === false) continue;
 
-      const scaleX = Math.hypot(matrix.a, matrix.b);
-      const scaleY = Math.hypot(matrix.c, matrix.d);
-      if (!scaleX || !scaleY) {
+      const width = Number(doc.width);
+      const height = Number(doc.height);
+      if (!(width > 0) || !(height > 0)) {
         entry.iframe.style.display = "none";
+        entry.button.style.display = "none";
         continue;
       }
 
-      const centerX = (bounds.x + bounds.width / 2) * ratioX;
-      const centerY = (bounds.y + bounds.height / 2) * ratioY;
-      const angle = Math.atan2(matrix.b, matrix.a);
-      const localBounds = mesh.getLocalBounds?.();
-      const width = Math.max(1, Number(localBounds?.width) || Number(tile.document.width) || 1);
-      const height = Math.max(1, Number(localBounds?.height) || Number(tile.document.height) || 1);
-      const renderedWidth = width * scaleX * ratioX;
-      const renderedHeight = height * scaleY * ratioY;
+      // Tile document x/y describe the unrotated top-left corner. Rotation
+      // is around the Tile's center, so transform its corners in scene space
+      // before converting them to browser client coordinates.
+      const angle = (Number(doc.rotation) || 0) * Math.PI / 180;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      const cx = Number(doc.x) + width / 2;
+      const cy = Number(doc.y) + height / 2;
+      const toClient = (x, y) => {
+        const dx = x - width / 2;
+        const dy = y - height / 2;
+        return canvas.clientCoordinatesFromCanvas({
+          x: cx + dx * cos - dy * sin,
+          y: cy + dx * sin + dy * cos
+        });
+      };
 
-      Object.assign(entry.button.style, {
-        left: (centerX - renderedWidth / 2 + 4) + "px",
-        top: (centerY - renderedHeight / 2 + 4) + "px"
-      });
+      const p0 = toClient(0, 0);
+      const p1 = toClient(width, 0);
+      const p3 = toClient(0, height);
+      if (![p0?.x, p0?.y, p1?.x, p1?.y, p3?.x, p3?.y].every(Number.isFinite)) {
+        entry.iframe.style.display = "none";
+        entry.button.style.display = "none";
+        continue;
+      }
+
+      // A CSS matrix maps the iframe's native Tile-sized rectangle onto the
+      // transformed screen-space Tile, including rotation and zoom.
+      const a = (p1.x - p0.x) / width;
+      const b = (p1.y - p0.y) / width;
+      const cc = (p3.x - p0.x) / height;
+      const d = (p3.y - p0.y) / height;
       Object.assign(entry.iframe.style, {
         display: "block",
+        position: "absolute",
         width: width + "px",
         height: height + "px",
-        left: centerX + "px",
-        top: centerY + "px",
-        opacity: String(Math.max(0, Math.min(1, Number(tile.document.alpha ?? 1)))),
-        transform:
-          "translate(-50%, -50%) rotate(" + angle + "rad) scale(" +
-          (scaleX * ratioX) + ", " + (scaleY * ratioY) + ")"
+        left: "0",
+        top: "0",
+        transformOrigin: "0 0",
+        transform: "matrix(" + [a, b, cc, d, p0.x, p0.y].join(",") + ")",
+        opacity: String(Math.max(0, Math.min(1, Number(doc.alpha ?? 1))))
+      });
+      Object.assign(entry.button.style, {
+        display: "block",
+        position: "absolute",
+        left: (p0.x + 4) + "px",
+        top: (p0.y + 4) + "px"
       });
     }
   }
