@@ -2,7 +2,7 @@
   "id": "html-to-scene",
   "title": "HTML to Scene",
   "description": "Display trusted local HTML files or embeddable websites inside Foundry VTT scenes.",
-  "version": "2.0.0-dev.1",
+  "version": "2.0.0-dev.2",
   "compatibility": {
     "minimum": 14
   },
