@@ -2,7 +2,7 @@
 	"htmltoscene": {
 		"modulename": "HTML To Scene",
 		"scenesettings":{
-			"pathPlaceholder": "Relative File Path from \"Data\" to a .HTML file or a URL",
+			"pathPlaceholder": "HTTPS URL to an externally hosted HTML page",
 			"uisettings": "UI Settings",
 			"miscsettings": "Miscellaneous Settings",
 			"advsettings": "Advanced Settings",
@@ -14,8 +14,8 @@
 			},
 			"fileLoc": {
 				"name": "Select HTML file",
-				"hint": "You can select any HTML file stored on your FoundryVTT's data folder by using a relative path.",
-				"tip": "Do it on a empty canvas to increase performance. You can also put some websites that allow iframes."
+				"hint": "Enter the full HTTPS URL of an externally hosted HTML page. Foundry VTT 14 does not render local HTML files in scene iframes.",
+				"tip": "The hosting website must allow embedding in an iframe. Sites that block framing with X-Frame-Options or Content-Security-Policy frame-ancestors cannot be displayed."
 			},
 			"minUI": {
 				"name": "Minimal User Interface",
