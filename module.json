@@ -19,7 +19,7 @@
   "bugs": "https://github.com/vengrathdm/HTMLtoScene/issues",
   "changelog": "https://github.com/vengrathdm/HTMLtoScene/releases",
   "flags": {},
-  "version": "14.367.02",
+  "version": "14.367.03",
   "scripts": [],
   "esmodules": [
     "scripts/core.js"
