@@ -389,6 +389,7 @@ class HTMLToSceneV14 {
     });
 
     Hooks.on("canvasReady", () => this.refreshTileViewports());
+    Hooks.on("canvasDraw", () => this.refreshTileViewports());
     Hooks.on("canvasPan", () => this.updateTileViewports());
     Hooks.on("refreshObject", (placeable) => {
       if (placeable?.document?.documentName === "Tile") this.updateTileViewports();
@@ -452,9 +453,17 @@ class HTMLToSceneV14 {
     return layer;
   }
 
+  static getTilePlaceables() {
+    const canvas = globalThis.canvas;
+    // Foundry V14 exposes embedded placeables through the named canvas layer.
+    // Keep the legacy accessor as a fallback for older core versions.
+    const layer = canvas?.getLayerByEmbeddedName?.("Tile");
+    return layer?.placeables ?? canvas?.tiles?.placeables ?? canvas?.tiles?.tiles ?? [];
+  }
+
   static refreshTileViewports() {
     const canvas = globalThis.canvas;
-    const tiles = canvas?.tiles?.placeables ?? [];
+    const tiles = this.getTilePlaceables();
     const activeIds = new Set();
 
     for (const tile of tiles) {
@@ -562,7 +571,7 @@ class HTMLToSceneV14 {
       height: rect.height + "px"
     });
 
-    for (const tile of canvas.tiles?.placeables ?? []) {
+    for (const tile of this.getTilePlaceables()) {
       const id = tile?.document?.id;
       const entry = this.tileViewportFrames.get(id);
       const mesh = tile?.mesh;
