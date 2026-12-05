@@ -8,6 +8,10 @@
       "name": "Javiondox",
       "url": "https://github.com/javiondox",
       "discord": "javiondox#6609"
+    },
+    {
+      "name": "vengrathdm",
+      "url": "https://github.com/vengrathdm"
     }
   ],
   "url": "https://github.com/vengrathdm/HTMLtoScene",
@@ -15,7 +19,7 @@
   "bugs": "https://github.com/vengrathdm/HTMLtoScene/issues",
   "changelog": "https://github.com/vengrathdm/HTMLtoScene/releases",
   "flags": {},
-  "version": "1.4.0",
+  "version": "1.4.1",
   "scripts": [],
   "esmodules": [
     "scripts/core.js"
@@ -44,6 +48,7 @@
   "library": false,
   "id": "html-to-scene",
   "compatibility": {
-    "minimum": "14"
+    "minimum": "14",
+    "verified": "14"
   }
 }
