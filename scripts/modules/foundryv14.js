@@ -235,6 +235,20 @@ class HTMLToSceneV14 {
         Object.assign(viewport.style, { position: "fixed", overflow: "hidden", pointerEvents: "none", margin: "0", padding: "0" });
         Object.assign(iframe.style, { position: "absolute", left: "0", top: "0", transformOrigin: "0 0", pointerEvents: "auto" });
         viewport.append(iframe);
+        const panToggle = document.createElement("button");
+        panToggle.type = "button";
+        panToggle.textContent = game.i18n.localize("htmltoscene.scenesettings.panCanvas.enable");
+        panToggle.title = game.i18n.localize("htmltoscene.scenesettings.panCanvas.enable");
+        panToggle.setAttribute("aria-pressed", "false");
+        Object.assign(panToggle.style, { position: "absolute", left: "8px", top: "8px", zIndex: "2", pointerEvents: "auto", padding: "6px 9px", border: "1px solid #777", borderRadius: "4px", background: "rgba(20, 20, 20, 0.88)", color: "#fff", fontSize: "12px", cursor: "pointer" });
+        panToggle.addEventListener("click", () => {
+          const panMode = iframe.style.pointerEvents !== "none";
+          iframe.style.pointerEvents = panMode ? "none" : "auto";
+          panToggle.textContent = game.i18n.localize(panMode ? "htmltoscene.scenesettings.panCanvas.interact" : "htmltoscene.scenesettings.panCanvas.enable");
+          panToggle.title = panToggle.textContent;
+          panToggle.setAttribute("aria-pressed", String(panMode));
+        });
+        viewport.append(panToggle);
         this._iFrameWrapperNode = viewport;
         elementToInsert = viewport;
       }
