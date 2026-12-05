@@ -15,6 +15,7 @@ function visible(node) {
 export class SceneViewController {
   static frame = null;
   static activeSceneId = null;
+  static activeSource = null;
   static timers = new Set();
   static original = new Map();
   static dataTimer = null;
@@ -35,14 +36,6 @@ export class SceneViewController {
     const settings = getSceneSettings(scene);
     if (!settings.enable || !String(settings.fileLoc ?? "").trim()) return this.deactivate();
 
-    if (this.activeSceneId === scene.id && this.frame?.isConnected) {
-      this.apply(settings);
-      this.startTimers(settings);
-      return;
-    }
-
-    this.deactivate();
-    this.activeSceneId = scene.id;
     let src;
     try {
       src = this.resolveSource(settings.fileLoc);
@@ -51,6 +44,16 @@ export class SceneViewController {
       ui.notifications.error("HTML to Scene: enter a valid local path or HTTP(S) URL.");
       return this.deactivate();
     }
+
+    if (this.activeSceneId === scene.id && this.frame?.isConnected && this.activeSource === src) {
+      this.apply(settings);
+      this.startTimers(settings);
+      return;
+    }
+
+    this.deactivate();
+    this.activeSceneId = scene.id;
+    this.activeSource = src;
 
     const frame = document.createElement("iframe");
     frame.id = FRAME_ID;
@@ -90,7 +93,6 @@ export class SceneViewController {
     this.apply(settings);
     this.startTimers(settings);
     Hooks.callAll(LEGACY_HOOKS.ready, this);
-    Hooks.callAll("htmlToScene:ready", this);
   }
 
   static resolveSource(value) {
@@ -297,6 +299,7 @@ export class SceneViewController {
     this.frame?.remove();
     this.frame = null;
     this.activeSceneId = null;
+    this.activeSource = null;
     this.bridgeReady = false;
     for (const [selector, old] of this.original) {
       const node = document.querySelector(selector);
