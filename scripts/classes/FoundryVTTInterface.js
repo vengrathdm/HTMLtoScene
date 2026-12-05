@@ -5,280 +5,293 @@ import { HTMLToScene } from './HTMLToScene.js';
  */
 
 class FoundryVTTInterface {
+	// ApplicationV2 APIs used by Foundry VTT 14.
+	static get ApplicationV2() {
+		return globalThis.foundry?.applications?.api?.ApplicationV2 ?? globalThis.ApplicationV2;
+	}
+	static get DocumentSheetV2() {
+		return globalThis.foundry?.applications?.api?.DocumentSheetV2 ?? globalThis.DocumentSheetV2;
+	}
+	static get DialogV2() {
+		return globalThis.foundry?.applications?.api?.DialogV2 ?? globalThis.DialogV2;
+	}
+	static get HandlebarsApplicationMixin() {
+		return globalThis.foundry?.applications?.api?.HandlebarsApplicationMixin;
+	}
 	/**
 	 *  FOUNDRY VTT SPECIFIC
 	 */
 
 	//Default game
 	static get game() {
-		return game;
+		return globalThis.game;
 	}
 	// Document
 	static get Document() {
-		return Document;
+		return globalThis.Document;
 	}
 	static get ClientDatabaseBackend() {
-		return ClientDatabaseBackend;
+		return globalThis.ClientDatabaseBackend;
 	}
 	static get DocumentCollection() {
-		return DocumentCollection;
+		return globalThis.DocumentCollection;
 	}
 	static get WorldCollection() {
-		return WorldCollection;
+		return globalThis.WorldCollection;
 	}
 	static get CompendiumCollection() {
-		return CompendiumCollection;
+		return globalThis.CompendiumCollection;
 	}
 	// Actor
 	static get Actor() {
-		return Actor;
+		return globalThis.Actor;
 	}
 	static get Actors() {
-		return Actors;
+		return globalThis.Actors;
 	}
 	static get ActorSheet() {
-		return ActorSheet;
+		return globalThis.ActorSheet;
 	}
 	static get ActorDirectory() {
-		return ActorDirectory;
+		return globalThis.ActorDirectory;
 	}
 	// Chat
 	static get ChatMessage() {
-		return ChatMessage;
+		return globalThis.ChatMessage;
 	}
 	static get Messages() {
-		return Messages;
+		return globalThis.Messages;
 	}
 	static get ChatLog() {
-		return ChatLog;
+		return globalThis.ChatLog;
 	}
 	// Combat Encounter
 	static get Combat() {
-		return Combat;
+		return globalThis.Combat;
 	}
 	static get CombatEncounters() {
-		return CombatEncounters;
+		return globalThis.CombatEncounters;
 	}
 	static get CombatTracker() {
-		return CombatTracker;
+		return globalThis.CombatTracker;
 	}
 	// Item
 	static get Item() {
-		return Item;
+		return globalThis.Item;
 	}
 	static get Items() {
-		return Items;
+		return globalThis.Items;
 	}
 	static get ItemSheet() {
-		return ItemSheet;
+		return globalThis.ItemSheet;
 	}
 	static get ItemDirectory() {
-		return ItemDirectory;
+		return globalThis.ItemDirectory;
 	}
 	// Folder
 	static get Folder() {
-		return Folder;
+		return globalThis.Folder;
 	}
 	static get Folders() {
-		return Folders;
+		return globalThis.Folders;
 	}
 	static get FolderConfig() {
-		return FolderConfig;
+		return globalThis.FolderConfig;
 	}
 	// Journal Entry
 	static get JournalEntry() {
-		return JournalEntry;
+		return globalThis.JournalEntry;
 	}
 	static get Journal() {
-		return Journal;
+		return globalThis.Journal;
 	}
 	static get JournalSheet() {
-		return JournalSheet;
+		return globalThis.JournalSheet;
 	}
 	static get JournalDirectory() {
-		return JournalDirectory;
+		return globalThis.JournalDirectory;
 	}
 	// Macro
 	static get Macro() {
-		return Macro;
+		return globalThis.Macro;
 	}
 	static get Macros() {
-		return Macros;
+		return globalThis.Macros;
 	}
 	static get MacroConfig() {
-		return MacroConfig;
+		return globalThis.MacroConfig;
 	}
 	static get MacroDirectory() {
-		return MacroDirectory;
+		return globalThis.MacroDirectory;
 	}
 	// Playlist
 	static get Playlist() {
-		return ChatLog;
+		return globalThis.Playlist;
 	}
 	static get Playlists() {
-		return Playlists;
+		return globalThis.Playlists;
 	}
 	static get PlaylistConfig() {
-		return PlaylistConfig;
+		return globalThis.PlaylistConfig;
 	}
 	static get PlaylistDirectory() {
-		return PlaylistDirectory;
+		return globalThis.PlaylistDirectory;
 	}
 	// RollTable
 	static get RollTable() {
-		return RollTable;
+		return globalThis.RollTable;
 	}
 	static get RollTables() {
-		return RollTables;
+		return globalThis.RollTables;
 	}
 	static get RollTableConfig() {
-		return RollTableConfig;
+		return globalThis.RollTableConfig;
 	}
 	static get RollTableDirectory() {
-		return RollTableDirectory;
+		return globalThis.RollTableDirectory;
 	}
 	// Scene
 	static get Scene() {
-		return Scene;
+		return globalThis.Scene;
 	}
 	static get Scenes() {
-		return Scenes;
+		return globalThis.Scenes;
 	}
 	static get SceneConfig() {
-		return SceneConfig;
+		return globalThis.SceneConfig;
 	}
 	static get SceneDirectory() {
-		return SceneDirectory;
+		return globalThis.SceneDirectory;
 	}
 	static get SceneNavigation() {
-		return SceneNavigation;
+		return globalThis.SceneNavigation;
 	}
 	// Setting
 	static get ClientSettings() {
-		return ClientSettings;
+		return globalThis.ClientSettings;
 	}
 	static get Settings() {
-		return Settings;
+		return globalThis.Settings;
 	}
 	// User
 	static get User() {
-		return User;
+		return globalThis.User;
 	}
 	static get Users() {
-		return Users;
+		return globalThis.Users;
 	}
 	static get UserConfig() {
-		return UserConfig;
+		return globalThis.UserConfig;
 	}
 	static get PlayerList() {
-		return PlayerList;
+		return globalThis.PlayerList;
 	}
 	//Application Building Blocks
 	static get Application() {
-		return Application;
+		return globalThis.Application;
 	}
 	static get FormApplication() {
-		return FormApplication;
+		return globalThis.FormApplication;
 	}
 	static get DocumentSheet() {
-		return DocumentSheet;
+		return globalThis.DocumentSheet;
 	}
 	static get Dialog() {
-		return Dialog;
+		return globalThis.Dialog;
 	}
 	static get ContextMenu() {
-		return ContextMenu;
+		return globalThis.ContextMenu;
 	}
 	static get FilePicker() {
-		return FilePicker;
+		return globalThis.FilePicker;
 	}
 	static get Tabs() {
-		return Tabs;
+		return globalThis.Tabs;
 	}
 	static get TextEditor() {
-		return TextEditor;
+		return globalThis.TextEditor;
 	}
 	static get DragDrop() {
-		return DragDrop;
+		return globalThis.DragDrop;
 	}
 	// Dice Rolling
 	static get Roll() {
-		return Roll;
+		return globalThis.Roll;
 	}
 	static get RollTerm() {
-		return RollTerm;
+		return globalThis.RollTerm;
 	}
 	static get MersenneTwister() {
-		return MersenneTwister;
+		return globalThis.MersenneTwister;
 	}
 	static get DiceTerm() {
-		return DiceTerm;
+		return globalThis.DiceTerm;
 	}
 	static get MathTerm() {
-		return MathTerm;
+		return globalThis.MathTerm;
 	}
 	static get NumericTerm() {
-		return NumericTerm;
+		return globalThis.NumericTerm;
 	}
 	static get OperatorTerm() {
-		return OperatorTerm;
+		return globalThis.OperatorTerm;
 	}
 	static get PoolTerm() {
-		return PoolTerm;
+		return globalThis.PoolTerm;
 	}
 	static get StringTerm() {
-		return StringTerm;
+		return globalThis.StringTerm;
 	}
 	// Dice Types
 	static get Die() {
-		return Die;
+		return globalThis.Die;
 	}
 	static get Coin() {
-		return Coin;
+		return globalThis.Coin;
 	}
 	static get FateDie() {
-		return FateDie;
+		return globalThis.FateDie;
 	}
 	//Other Major Components
 	static get AudioHelper() {
-		return AudioHelper;
+		return globalThis.AudioHelper;
 	}
 	static get ImageHelper() {
-		return ImageHelper;
+		return globalThis.ImageHelper;
 	}
 	static get Sound() {
-		return Sound;
+		return globalThis.Sound;
 	}
 	static get VideoHelper() {
-		return VideoHelper;
+		return globalThis.VideoHelper;
 	}
 	static get Game() {
-		return Game;
+		return globalThis.Game;
 	}
 	static get GameTime() {
-		return GameTime;
+		return globalThis.GameTime;
 	}
 	static get AVMaster() {
-		return AVMaster;
+		return globalThis.AVMaster;
 	}
 	static get AVClient() {
-		return AVClient;
+		return globalThis.AVClient;
 	}
 	static get SimplePeerAVClient() {
-		return SimplePeerAVClient;
+		return globalThis.SimplePeerAVClient;
 	}
 	static get Hooks() {
-		return Hooks;
+		return globalThis.Hooks;
 	}
 	static get KeyboardManager() {
-		return KeyboardManager;
+		return globalThis.KeyboardManager;
 	}
 	static get SocketInterface() {
-		return SocketInterface;
+		return globalThis.SocketInterface;
 	}
 	//Other
 	static get CONFIG() {
-		return CONFIG;
+		return globalThis.CONFIG;
 	}
 
 	/**
