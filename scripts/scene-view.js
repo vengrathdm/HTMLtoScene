@@ -21,7 +21,9 @@ export class SceneViewController {
   static refreshTimer = null;
   static bridgeReady = false;
 
-  static initialize() {}
+  static initialize() {
+    window.addEventListener("resize", () => this.updateDimensions(), { passive: true });
+  }
 
   static get settings() {
     return getSceneSettings(canvas.scene);
