@@ -210,7 +210,6 @@ class HTMLToScene {
 	}
 
 	static init(...args) {
-		loadTemplates(['modules/html-to-scene/templates/sceneSettings.html']);
 		ModuleSettings.registerSettings();
 		console.log(ModuleInfo.moduleprefix + 'Loaded');
 	}
