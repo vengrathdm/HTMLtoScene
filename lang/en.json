@@ -2,6 +2,7 @@
 	"htmltoscene": {
 		"modulename": "HTML To Scene",
 		"scenesettings":{
+			"tab": "HTML Canvas",
 			"pathPlaceholder": "HTTPS URL to an externally hosted HTML page",
 			"uisettings": "UI Settings",
 			"miscsettings": "Miscellaneous Settings",
