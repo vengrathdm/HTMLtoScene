@@ -268,12 +268,13 @@ class HTMLToSceneV14 {
     HTMLToScene.updateFixedViewport = function () {
       const wrapper = this._iFrameWrapperNode;
       const iframe = this._iFrameNode;
-      const canvasView = globalThis.canvas?.app?.view ?? globalThis.canvas?.app?.renderer?.view;
-      const stage = globalThis.canvas?.stage ?? globalThis.canvas?.app?.stage;
-      if (!wrapper || !iframe || !canvasView || !stage) return;
+      const canvas = globalThis.canvas;
+      const canvasView = canvas?.app?.view ?? canvas?.app?.renderer?.view;
+      if (!wrapper || !iframe || !canvasView || typeof canvas?.clientCoordinatesFromCanvas !== "function") return;
       const bounds = canvasView.getBoundingClientRect();
-      const transform = stage.worldTransform ?? stage.transform?.worldTransform;
-      if (!bounds.width || !bounds.height || !transform) { wrapper.style.display = "none"; return; }
+      const origin = canvas.clientCoordinatesFromCanvas({ x: 0, y: 0 });
+      const scale = canvas.stage?.scale;
+      if (!bounds.width || !bounds.height || !origin || !scale) { wrapper.style.display = "none"; return; }
       wrapper.style.display = "block";
       wrapper.style.left = bounds.left + "px";
       wrapper.style.top = bounds.top + "px";
@@ -281,7 +282,9 @@ class HTMLToSceneV14 {
       wrapper.style.height = bounds.height + "px";
       iframe.style.width = this.viewportWidth + "px";
       iframe.style.height = this.viewportHeight + "px";
-      iframe.style.transform = "matrix(" + [transform.a, transform.b, transform.c, transform.d, transform.tx, transform.ty].join(", ") + ")";
+      const offsetX = origin.x - bounds.left;
+      const offsetY = origin.y - bounds.top;
+      iframe.style.transform = "matrix(" + [scale.x, 0, 0, scale.y, offsetX, offsetY].join(", ") + ")";
     };
 
     HTMLToScene.updateDimensions = function () {
