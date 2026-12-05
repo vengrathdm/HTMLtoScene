@@ -203,6 +203,12 @@ class HTMLToSceneV14 {
       iframe.id = "html-to-scene";
       iframe.src = pageUrl.href;
       iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      // Keep all navigation inside this browsing context. In particular,
+      // sandboxing blocks links/scripts from navigating Foundry's top window
+      // or requesting fullscreen. No allow-top-navigation or allow-popups.
+      // Omitting allow-same-origin gives the iframe an opaque origin, which
+      // prevents same-origin content from removing this sandbox at runtime.
+      iframe.setAttribute("sandbox", "allow-scripts allow-forms allow-downloads");
       iframe.setAttribute("frameborder", "0");
       iframe.title = "HTML to Scene";
       iframe.style.position = "absolute";
