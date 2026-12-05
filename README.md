@@ -16,7 +16,7 @@ This fork uses the version format `[FoundryGeneration].[FoundryBuild].[Release]`
 
 ## Foundry VTT compatibility
 
-This fork targets Foundry VTT 14. The HTML to Scene options are available in the Scene Configuration **Basics** tab. Scene-specific options continue to be stored in the `htmltoscene` scene flags. **On Foundry VTT 14, this version requires an externally hosted HTTPS HTML page.** Foundry intentionally serves local HTML files as plain text, so local HTML files cannot be rendered in the scene iframe.
+This fork targets Foundry VTT 14. The scene-wide HTML to Scene options are available in the Scene Configuration **HTML Canvas** tab. Scene-specific options continue to be stored in the `htmltoscene` scene flags. **On Foundry VTT 14, this version requires an externally hosted HTTPS HTML page.** Foundry intentionally serves local HTML files as plain text, so local HTML files cannot be rendered in the scene iframe.
 
 ## Some images
 
