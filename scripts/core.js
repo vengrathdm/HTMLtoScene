@@ -52,6 +52,7 @@ Hooks.on("collapseSidebar", () => SceneViewController.updateDimensions());
 Hooks.on("canvasPan", () => SceneViewController.updateDimensions());
 Hooks.on("pauseGame", () => SceneViewController.updatePauseIndicator());
 Hooks.on("renderSmallTimeApp", () => SceneViewController.updateSmallTime());
+Hooks.on("diceSoNiceReady", () => SceneViewController.positionForDiceOverlay());
 Hooks.on("lightingRefresh", () => SceneViewController.updateSceneControls());
 
 Hooks.on(LEGACY_HOOKS.ready, () => waitForHTMLAccessAndExecute("selfReadyMacroName"));
