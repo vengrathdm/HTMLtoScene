@@ -1,0 +1,10 @@
+{
+  "htmltoscene": {
+    "worldsettings": {
+      "showLogo": {
+        "name": "Show Foundry logo",
+        "hint": "Controls whether the Foundry logo may be shown while HTML to Scene is active."
+      }
+    }
+  }
+}
