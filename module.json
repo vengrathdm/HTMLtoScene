@@ -1,0 +1,41 @@
+{
+  "id": "html-to-scene",
+  "title": "HTML to Scene",
+  "description": "Display trusted local HTML files or embeddable websites inside Foundry VTT scenes.",
+  "version": "2.0.0",
+  "compatibility": {
+    "minimum": 14,
+    "verified": 14
+  },
+  "authors": [
+    {
+      "name": "Javiondox",
+      "url": "https://github.com/javiondox"
+    },
+    {
+      "name": "HTML to Scene contributors"
+    }
+  ],
+  "url": "https://github.com/vengrathdm/HTMLtoScene",
+  "readme": "https://github.com/vengrathdm/HTMLtoScene/blob/main/README.md",
+  "bugs": "https://github.com/vengrathdm/HTMLtoScene/issues",
+  "changelog": "https://github.com/vengrathdm/HTMLtoScene/releases",
+  "esmodules": [
+    "scripts/core.js"
+  ],
+  "styles": [
+    "styles/html-to-scene.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "es",
+      "name": "Español",
+      "path": "lang/es.json"
+    }
+  ]
+}
