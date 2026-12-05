@@ -1,3 +1,11 @@
+# Maintainer's note
+
+This repository is a Foundry VTT 14 adaptation of the original **HTML to Scene** module by [Javiondox](https://github.com/Javiondox/html-to-scene). I have retained the original project documentation below and adapted the code for Foundry VTT 14 compatibility.
+
+I am a second maintainer, not the original author. I do not fully understand the original codebase or all of its internal behavior, and I have not independently audited every feature. My work has focused on making the module run in Foundry VTT 14. **I do not recommend using this module for games or workflows where reliability, security, or support are important. Use it at your own risk.**
+
+---
+
 # HTML TO SCENE <a href='https://ko-fi.com/rollingjaviondox' target='_blank'><img height='35' style='border:0px;height:25px;' src='https://theme.zdassets.com/theme_assets/2141020/171bb773b32c4a72bcc2edfee4d01cbc00d8a004.png' border='0' alt='Buy Me a Coffee at ko-fi.com'/></a>
 
 A FoundryVTT module that allows embedding HTML files on scenes, or some pages that allow iframing.
