@@ -21,6 +21,7 @@ export class SceneViewController {
   static dataTimer = null;
   static refreshTimer = null;
   static bridgeReady = false;
+  static bridgeRequested = false;
 
   static initialize() {
     window.addEventListener("resize", () => this.updateDimensions(), { passive: true });
@@ -46,6 +47,15 @@ export class SceneViewController {
     }
 
     if (this.activeSceneId === scene.id && this.frame?.isConnected && this.activeSource === src) {
+      if (settings.passData && !this.bridgeRequested) {
+        this.bridgeRequested = true;
+        this.installLegacyBridge(this.frame);
+      } else if (!settings.passData && this.bridgeRequested) {
+        try { delete this.frame.contentWindow.FoundryVTT; } catch {}
+        delete window.HTMLAccess;
+        this.bridgeReady = false;
+        this.bridgeRequested = false;
+      }
       this.apply(settings);
       this.startTimers(settings);
       return;
@@ -71,7 +81,10 @@ export class SceneViewController {
     frame.addEventListener("load", () => {
       if (this.frame !== frame) return;
       this.bridgeReady = false;
-      if (this.settings.passData) this.installLegacyBridge(frame);
+      if (this.settings.passData) {
+        this.bridgeRequested = true;
+        this.installLegacyBridge(frame);
+      }
     });
     frame.addEventListener("error", () => {
       ui.notifications.error("HTML to Scene could not load the configured content. Check the path and browser console.");
@@ -301,6 +314,7 @@ export class SceneViewController {
     this.activeSceneId = null;
     this.activeSource = null;
     this.bridgeReady = false;
+    this.bridgeRequested = false;
     for (const [selector, old] of this.original) {
       const node = document.querySelector(selector);
       if (!node) continue;
