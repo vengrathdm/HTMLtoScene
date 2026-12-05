@@ -13,13 +13,14 @@ const SCENE_SETTINGS_TEMPLATE =
  */
 class HTMLToSceneV14 {
   static sceneSettingsTemplate = null;
+  static resizeHandlerInstalled = false;
 
   static install() {
-    Object.defineProperty(HTMLToScene, "flags", {
-      configurable: true,
-      get() {
-        return globalThis.canvas?.scene?.flags ?? {};
-      }
+    Object.defineProperties(HTMLToScene, {
+      flags: { configurable: true, get() { return globalThis.canvas?.scene?.flags ?? {}; } },
+      viewportMode: { configurable: true, get() { return this.flags.htmltoscene?.viewportMode === "fixed" ? "fixed" : "full"; } },
+      viewportWidth: { configurable: true, get() { return Math.max(1, Number(this.flags.htmltoscene?.viewportWidth) || 1920); } },
+      viewportHeight: { configurable: true, get() { return Math.max(1, Number(this.flags.htmltoscene?.viewportHeight) || 1080); } }
     });
 
     this.patchInitialization();
@@ -82,6 +83,9 @@ class HTMLToSceneV14 {
         keepBottomControls: 0,
         spaceRight: true,
         rightDisabled: false,
+        viewportMode: "full",
+        viewportWidth: 1920,
+        viewportHeight: 1080,
         hidePaused: false,
         hideSmallTime: false,
         hideBoard: false,
@@ -141,6 +145,10 @@ class HTMLToSceneV14 {
     const autoMacros = query("autoMacrosEnabled");
     const dataRate = panel.querySelector("#dataUpdateRateID");
     const macroSettings = panel.querySelector(".htmltosceneAutoMacros");
+    const viewportMode = query("viewportMode");
+    const viewportDimensions = panel.querySelector(".htmltosceneFixedDimensions");
+    const viewportWidth = query("viewportWidth");
+    const viewportHeight = query("viewportHeight");
     const editable = application?.isEditable !== false;
 
     const sync = () => {
@@ -152,6 +160,10 @@ class HTMLToSceneV14 {
         input.disabled = !isEnabled || !minimalUI?.checked;
       });
       if (dataRate) dataRate.disabled = !isEnabled || !passData?.checked;
+      const fixedMode = viewportMode?.value === "fixed";
+      if (viewportMode) viewportMode.disabled = !isEnabled;
+      if (viewportDimensions) viewportDimensions.style.display = fixedMode ? "flex" : "none";
+      [viewportWidth, viewportHeight].forEach((input) => { if (input) input.disabled = !isEnabled || !fixedMode; });
       if (macroSettings) {
         macroSettings.style.display =
           isEnabled && autoMacros?.checked ? "flex" : "none";
@@ -161,7 +173,7 @@ class HTMLToSceneV14 {
       }
     };
 
-    [enabled, minimalUI, passData, autoMacros].forEach((input) => {
+    [enabled, minimalUI, passData, autoMacros, viewportMode].forEach((input) => {
       input?.addEventListener("change", sync);
     });
     sync();
