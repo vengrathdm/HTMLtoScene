@@ -395,6 +395,9 @@ class HTMLToSceneV14 {
     });
     Hooks.on("canvasDraw", () => this.refreshTileViewports());
     Hooks.on("canvasPan", () => this.updateTileViewports());
+    Hooks.on("refreshObject", (placeable) => {
+      if (placeable?.document?.documentName === "Tile") this.updateTileViewports();
+    });
     Hooks.on("createTile", () => this.refreshTileViewports());
     Hooks.on("updateTile", () => this.refreshTileViewports());
     Hooks.on("deleteTile", (tileDocument) => {
@@ -538,55 +541,64 @@ class HTMLToSceneV14 {
   static updateTileViewports() {
     const canvas = globalThis.canvas;
     const layer = this.tileViewportLayer;
-    // Foundry/PIXI versions expose the renderer canvas through different
-    // properties. If app.view is absent, the old guard returned before
-    // assigning iframe dimensions or a transform, making every viewport
-    // completely invisible.
-    const view = canvas?.app?.view ?? canvas?.app?.renderer?.canvas ?? canvas?.app?.renderer?.view;
-    if (!layer || !layer.isConnected || !view?.getBoundingClientRect) return;
+    if (!layer || !layer.isConnected || typeof canvas?.clientCoordinatesFromCanvas !== "function") return;
 
-    const rect = view.getBoundingClientRect();
-    const rendererScreen = canvas.app?.renderer?.screen;
-    const ratioX = rect.width / (Number(rendererScreen?.width) || rect.width);
-    const ratioY = rect.height / (Number(rendererScreen?.height) || rect.height);
-    if (!rect.width || !rect.height || !ratioX || !ratioY) return;
+    // Keep the overlay fixed to the browser viewport. Foundry's own
+    // coordinate conversion accounts for canvas placement, pan, and zoom.
+    Object.assign(layer.style, {
+      display: "block",
+      left: "0",
+      top: "0",
+      width: "100vw",
+      height: "100vh"
+    });
 
-    // Pixi's worldTransform is the scene-to-renderer transform. Using it
-    // keeps the iframe in scene space while Foundry pans, zooms, or moves
-    // the Tile; the DOM overlay only converts renderer pixels to CSS pixels.
     for (const tile of this.getTilePlaceables()) {
       const id = tile?.document?.id;
       const entry = this.tileViewportFrames.get(id);
-      const mesh = tile?.mesh;
-      if (!entry || !mesh || tile.isVisible === false) {
-        if (entry) entry.iframe.style.display = "none";
-        continue;
-      }
-
-      const bounds = mesh.getLocalBounds?.();
-      const transform = mesh.worldTransform;
-      const width = Number(bounds?.width);
-      const height = Number(bounds?.height);
-      if (!bounds || !transform || !(width > 0) || !(height > 0)) {
+      const doc = tile?.document;
+      if (!entry || !doc) continue;
+      if (tile.isVisible === false) {
         entry.iframe.style.display = "none";
         continue;
       }
 
-      // The iframe's top-left is the transformed local-bounds origin.
-      const left = rect.left + (transform.tx + transform.a * bounds.x + transform.c * bounds.y) * ratioX;
-      const top = rect.top + (transform.ty + transform.b * bounds.x + transform.d * bounds.y) * ratioY;
-      const a = transform.a * ratioX;
-      const b = transform.b * ratioY;
-      const cc = transform.c * ratioX;
-      const d = transform.d * ratioY;
+      const width = Number(doc.width);
+      const height = Number(doc.height);
+      if (!(width > 0) || !(height > 0)) {
+        entry.iframe.style.display = "none";
+        continue;
+      }
 
-      // Let Foundry retain Tile editing when the Tiles layer is active.
-      // In normal play, the iframe receives pointer input directly.
-      const tileLayer = canvas.getLayerByEmbeddedName?.("Tile");
-      const editingTiles =
-        canvas.activeLayer === tileLayer ||
-        canvas.activeLayer?.constructor?.embeddedName === "Tile";
+      // Convert the Tile's four scene-space corners with Foundry's
+      // coordinate helper. This is the last known approach that displayed
+      // the external page; do not depend on PIXI mesh bounds/transforms.
+      const angle = (Number(doc.rotation) || 0) * Math.PI / 180;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      const cx = Number(doc.x) + width / 2;
+      const cy = Number(doc.y) + height / 2;
+      const toClient = (x, y) => {
+        const dx = x - width / 2;
+        const dy = y - height / 2;
+        return canvas.clientCoordinatesFromCanvas({
+          x: cx + dx * cos - dy * sin,
+          y: cy + dx * sin + dy * cos
+        });
+      };
 
+      const p0 = toClient(0, 0);
+      const p1 = toClient(width, 0);
+      const p3 = toClient(0, height);
+      if (![p0?.x, p0?.y, p1?.x, p1?.y, p3?.x, p3?.y].every(Number.isFinite)) {
+        entry.iframe.style.display = "none";
+        continue;
+      }
+
+      const a = (p1.x - p0.x) / width;
+      const b = (p1.y - p0.y) / width;
+      const cc = (p3.x - p0.x) / height;
+      const d = (p3.y - p0.y) / height;
       Object.assign(entry.iframe.style, {
         display: "block",
         position: "absolute",
@@ -595,9 +607,8 @@ class HTMLToSceneV14 {
         left: "0",
         top: "0",
         transformOrigin: "0 0",
-        transform: "matrix(" + [a, b, cc, d, left, top].join(",") + ")",
-        opacity: String(Math.max(0, Math.min(1, Number(tile.document.alpha ?? 1)))),
-        pointerEvents: editingTiles ? "none" : "auto"
+        transform: "matrix(" + [a, b, cc, d, p0.x, p0.y].join(",") + ")",
+        opacity: String(Math.max(0, Math.min(1, Number(doc.alpha ?? 1))))
       });
     }
   }
