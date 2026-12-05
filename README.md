@@ -34,9 +34,7 @@ Enter the full HTTPS URL in the HTML page field. Enable the module for that scen
 
 ## Tile HTML viewports
 
-Each Foundry Tile can have its own **HTML Viewport URL** in the Tile Configuration window. Enter an externally hosted HTTPS page and update the Tile. The page is displayed in an iframe sized and positioned to follow the Tile, including its rotation, canvas pan, and zoom. Each Tile can use a different URL.
-
-The small **Pan Canvas / Interact** control on each viewport switches between interacting with the embedded page and passing pointer input through to Foundry. As with the scene-wide HTML iframe, external pages are sandboxed and do not receive access to Foundry game data.
+Each Foundry Tile can have its own **HTML Viewport URL** in the Tile Configuration window. Enter an externally hosted HTTPS page and update the Tile. The page is rendered over the Tile using the Tile mesh's scene transform, so it follows the Tile's position, size, rotation, canvas pan, and zoom. Each Tile can use a different URL. While the Tiles layer is active, pointer input passes through to Foundry so Tiles can be selected and moved; outside Tile editing, the iframe receives pointer input. As with the scene-wide HTML iframe, external pages are sandboxed and do not receive access to Foundry game data.
 
 Tile viewports are HTML overlays above the canvas rather than native Pixi Tile textures. They do not inherit Foundry lighting, vision, occlusion, or elevation compositing, and their stacking relative to other canvas objects may differ from native Tiles.
 
