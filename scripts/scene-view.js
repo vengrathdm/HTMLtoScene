@@ -73,7 +73,16 @@ export class SceneViewController {
     });
 
     this.frame = frame;
-    document.body.append(frame);
+    const diceCanvas = game.modules?.get("dice-so-nice")?.active
+      ? document.getElementById("dice-box-canvas")
+      : null;
+    const pauseOverlay = document.getElementById("pause");
+    const insertionPoint = diceCanvas ?? pauseOverlay;
+    if (insertionPoint?.parentElement === document.body) {
+      document.body.insertBefore(frame, insertionPoint);
+    } else {
+      document.body.append(frame);
+    }
     frame.src = src;
     this.captureUI();
     this.apply(settings);
@@ -129,6 +138,8 @@ export class SceneViewController {
         "#ui-left", "#ui-bottom", "#ui-top", "#ui-right", "#logo", "#controls",
         "#players", "#hotbar", "#camera-views", "#fps"
       ]);
+      this.setVisibility("#ui-top", true);
+      this.setVisibility("#ui-bottom", true);
       if (settings.rightDisabled) this.setVisibility("#ui-right", false);
     }
 
@@ -187,6 +198,14 @@ export class SceneViewController {
   static updateSceneControls() {
     if (!this.activeSceneId) return;
     this.apply(this.settings);
+  }
+
+  static positionForDiceOverlay() {
+    if (!this.frame?.isConnected) return;
+    const diceCanvas = document.getElementById("dice-box-canvas");
+    if (diceCanvas?.parentElement === document.body) {
+      document.body.insertBefore(this.frame, diceCanvas);
+    }
   }
 
   static updateRateInMs() {
