@@ -8,7 +8,6 @@
 			"miscsettings": "Miscellaneous Settings",
 			"advsettings": "Advanced Settings",
 			"recommendationtip": "Protip: ",
-			"warningtip": "WARNING: ",
 			"enable": {
 				"name": "Enable",
 				"desc": "Enables HTML To Scene on this scene."
