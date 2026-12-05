@@ -18,7 +18,7 @@ This fork targets Foundry VTT 14. The HTML to Scene options are available in the
 
 Host your HTML page on an HTTPS web server (for example, GitHub Pages or your own web host). Confirm that the host allows the page to be embedded in an iframe; `X-Frame-Options` or Content Security Policy `frame-ancestors` rules can prevent embedding. Then go to your world and enable the module. The HTML to Scene settings are in the Scene Configuration **Basics** tab.
 
-Enter the full HTTPS URL in the HTML page field. Enable the module for that scene and configure the UI options as required. **Page Placement** offers two modes: **Full Canvas** fills the available screen area, while **Fixed Resolution** places a page of the configured pixel dimensions at scene coordinates `(0, 0)`. Fixed-resolution pages follow canvas pan and zoom and can be panned completely out of view. The external page is displayed only; this V14 implementation does not expose Foundry game data or the iframe document to the other origin.
+Enter the full HTTPS URL in the HTML page field. Enable the module for that scene and configure the UI options as required. **Page Placement** offers two modes: **Full Canvas** fills the available screen area, while **Fixed Resolution** places a page of the configured pixel dimensions at scene coordinates `(0, 0)`. Fixed-resolution pages follow canvas pan and zoom and can be panned completely out of view. Use the **Pan Canvas** toggle to temporarily pass mouse input through the page to Foundry, then switch back to **Interact with Page**. The external page is displayed only; this V14 implementation does not expose Foundry game data or the iframe document to the other origin.
 
 ![HTMLToScene Options](moduleoptions.png)
 
