@@ -12,6 +12,8 @@ const SCENE_SETTINGS_TEMPLATE =
  * on Foundry's legacy global jQuery object.
  */
 class HTMLToSceneV14 {
+  static sceneSettingsTemplate = null;
+
   static install() {
     Object.defineProperty(HTMLToScene, "flags", {
       configurable: true,
@@ -30,9 +32,15 @@ class HTMLToSceneV14 {
   static patchInitialization() {
     const originalInit = HTMLToScene.init;
     HTMLToScene.init = async function (...args) {
-      // The SceneConfig render hook is synchronous. Preload and compile the
-      // Handlebars template during init so it is available when the sheet opens.
-      await loadTemplates([SCENE_SETTINGS_TEMPLATE]);
+      // ApplicationV2 render hooks are synchronous, so preload the template
+      // during init using Foundry V14's documented Handlebars API.
+      const handlebars = globalThis.foundry?.applications?.handlebars;
+      const load = handlebars?.loadTemplates ?? globalThis.loadTemplates;
+      if (typeof load !== "function") {
+        throw new Error("HTML to Scene | Foundry's Handlebars template loader is unavailable.");
+      }
+      const templates = await load.call(handlebars, [SCENE_SETTINGS_TEMPLATE]);
+      HTMLToSceneV14.sceneSettingsTemplate = templates?.[0] ?? null;
       return originalInit.apply(this, args);
     };
   }
@@ -48,7 +56,7 @@ class HTMLToSceneV14 {
 
       if (!root) return;
 
-      const renderer = globalThis.Handlebars?.partials?.[SCENE_SETTINGS_TEMPLATE];
+      const renderer = HTMLToSceneV14.sceneSettingsTemplate;
       if (typeof renderer !== "function") {
         console.error(
           "HTML to Scene | The scene settings template was not loaded. Re-enable the module or refresh the world."
