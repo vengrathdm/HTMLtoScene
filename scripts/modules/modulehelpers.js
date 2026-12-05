@@ -10,7 +10,10 @@ class HTMLToSceneHelpers {
 	}
 
 	static handlebarsHelpers() {
-		Handlebars.registerHelper('ifEquals', function (v1, v2, options) {
+		// Older Foundry versions exposed Handlebars globally. V14 uses the
+		// foundry.applications.handlebars namespace, and its built-in eq helper
+		// replaces this module's former ifEquals helper.
+		globalThis.Handlebars?.registerHelper?.('ifEquals', function (v1, v2, options) {
 			if (v1 === v2) {
 				return options.fn(this);
 			}
