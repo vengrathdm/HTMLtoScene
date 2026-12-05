@@ -4,7 +4,7 @@ HTML to Scene displays a trusted HTML page or an embeddable website over a Found
 
 **Target:** Foundry Virtual Tabletop 14  
 **Module ID:** `html-to-scene`  
-**Status:** V14 development build; static checks are being added, but live Foundry testing is still required.
+**Status:** V14 development build; automated syntax and JSON checks run in GitHub Actions, but live Foundry testing is still required.
 
 ## Installation
 
@@ -43,7 +43,7 @@ The object exposes a curated set of Foundry globals and constructors where avail
 
 The data-update interval preserves the original choices: disabled, 5 seconds, 1 second, 500 ms, 250 ms, or 10 ms. The 10 ms option can cause substantial CPU usage. Iframe auto-refresh is independently configurable from never to every 5 seconds.
 
-When enabled, the configured world macros are looked up by name and executed for scene-ready, iframe-ready, and iframe-updated callbacks. The iframe-ready and iframe-updated callbacks are signalled by the HTML page through `FoundryVTT.iFrameReady` and `FoundryVTT.iFrameUpdated`, respectively. The legacy hook names are retained:
+When enabled, the configured world macros are looked up by name and executed for scene-ready, iframe-ready, and iframe-updated callbacks. The scene-ready macro waits for the same-origin legacy bridge to become available, so it requires **legacy Foundry API access** to be enabled. The iframe-ready and iframe-updated callbacks can be signalled by the HTML page through `FoundryVTT.iFrameReady` and `FoundryVTT.iFrameUpdated`, respectively, or by the documented same-origin `postMessage` bridge. The legacy hook names are retained:
 - `htmlToSceneReady`
 - `htmlToSceneIFrameReady`
 - `htmlToSceneIFrameUpdated`
