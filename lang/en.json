@@ -1,14 +1,14 @@
 {
 	"htmltoscene": {
 		"modulename": "HTML To Scene",
-		"scenesettings":{
+		"scenesettings": {
 			"tab": "HTML Canvas",
 			"pathPlaceholder": "HTTPS URL to an externally hosted HTML page",
 			"uisettings": "UI Settings",
 			"miscsettings": "Miscellaneous Settings",
 			"advsettings": "Advanced Settings",
 			"recommendationtip": "Protip: ",
-			"warningtip":"WARNING: ",
+			"warningtip": "WARNING: ",
 			"enable": {
 				"name": "Enable",
 				"desc": "Enables HTML To Scene on this scene."
@@ -73,13 +73,11 @@
 			},
 			"hideBoard": {
 				"name": "Hide FoundryVTT's Board",
-				"desc": "Hides the board for a noticeable performance boost. (You WILL NOT render the canvas).",
-				"tip": "Other modules that may depend on the board might malfunction or do nothing, check your browser's console."
+				"desc": "Hides the board for a noticeable performance boost. (You WILL NOT render the canvas)."
 			},
 			"passData": {
 				"name": "Enable Helpers For Two-Way Communication",
-				"desc": "Puts in use inactive variables to help to make two way communication between the iframe and FoundryVTT easier. See the wiki on GitHub for a better explanation.",
-				"tip": "To fully make use of this you will need to have coding and macro knowledge."
+				"desc": "Puts in use inactive variables to help to make two way communication between the iframe and FoundryVTT easier. See the wiki on GitHub for a better explanation."
 			},
 			"dataUpdateRate": {
 				"name": "FoundryVTTAccess Update Rate",
@@ -89,10 +87,9 @@
 					"onesec": "One update each second",
 					"halfsec": "Two updates per second",
 					"cuarterofasec": "Four updates per second",
-					"realtime":	"Real-time"
+					"realtime": "Real-time"
 				},
-				"desc": "Changes the speed that the variable FoundryVTTAccess updates with new information. Use updateRate to sync it with your iframe.",
-				"tip": "This could affect performance. Depends on the use."
+				"desc": "Changes the speed that the variable FoundryVTTAccess updates with new information. Use updateRate to sync it with your iframe."
 			},
 			"iFrameRefreshRate": {
 				"name": "IFrame Refreshing",
@@ -102,12 +99,11 @@
 					"thirtyseconds": "It will be forcefully updated once every thirty seconds",
 					"fifteenseconds": "It will be forcefully updated once every fifteen seconds",
 					"tenseconds": "It will be forcefully updated once every ten seconds",
-					"fiveseconds":	"It will be forcefully updated once every five seconds"
+					"fiveseconds": "It will be forcefully updated once every five seconds"
 				},
-				"desc": "Changes the speed that the iframe is forcefully refreshed.",
-				"tip": "This feature is intended to provide a way to reload the iframe without having to reload FoundryVTT. You shouldn't use this as a way to refresh information from it, as it will attempt the reload to all players, having to serve everything again."
+				"desc": "Changes the speed that the iframe is forcefully refreshed."
 			},
-			"autoMacros":{
+			"autoMacros": {
 				"name": "Automated Macros",
 				"desc": "This setting allows you to execute macros on different hooks. You have the type the EXACT name of the macro. See the wiki on GitHub for a better explanation.",
 				"htmltosceneReadyMacro": "As soon as HTML To Scene loads the iframe and HTMLAccess is injected. (Once)",
@@ -116,8 +112,8 @@
 			},
 			"rememberjsexecution": "Please, remember to input only files that you fully trust. You might be allowing unwanted javascript execution in your system. And that is bad."
 		},
-		"worldsettings":{
-			"showLogo":{
+		"worldsettings": {
+			"showLogo": {
 				"name": "Heavy Handling The FoundryVTT Logo",
 				"hint": "When disabled, makes HTMLToScene to ONLY hide the logo when needed. (It won't show it up after a scene change. This allows some compatibility with some modules and themes that alter the logo that normally don't work)"
 			}
