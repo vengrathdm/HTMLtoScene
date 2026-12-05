@@ -19,6 +19,7 @@ export function registerSceneConfig() {
     const tab = document.createElement("a");
     tab.className = "item";
     tab.dataset.tab = id;
+    tab.dataset.group = "sheet";
     tab.dataset.htmlToSceneTab = "true";
     tab.innerHTML = '<i class="fas fa-file-code" aria-hidden="true"></i> HTML to Scene';
     nav.append(tab);
