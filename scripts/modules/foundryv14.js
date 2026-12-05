@@ -16,6 +16,7 @@ class HTMLToSceneV14 {
   static tileViewportLayer = null;
   static tileViewportFrames = new Map();
   static tileViewportHooksInstalled = false;
+  static tileViewportTicker = null;
 
   static install() {
     Object.defineProperties(HTMLToScene, {
@@ -388,12 +389,12 @@ class HTMLToSceneV14 {
       }
     });
 
-    Hooks.on("canvasReady", () => this.refreshTileViewports());
+    Hooks.on("canvasReady", () => {
+      this.refreshTileViewports();
+      this.startTileViewportTicker();
+    });
     Hooks.on("canvasDraw", () => this.refreshTileViewports());
     Hooks.on("canvasPan", () => this.updateTileViewports());
-    Hooks.on("refreshObject", (placeable) => {
-      if (placeable?.document?.documentName === "Tile") this.updateTileViewports();
-    });
     Hooks.on("createTile", () => this.refreshTileViewports());
     Hooks.on("updateTile", () => this.refreshTileViewports());
     Hooks.on("deleteTile", (tileDocument) => {
@@ -401,7 +402,19 @@ class HTMLToSceneV14 {
       this.updateTileViewports();
     });
     Hooks.on("canvasTearDown", () => this.removeTileViewportLayer());
+    Hooks.on("ready", () => {
+      if (globalThis.canvas?.ready) {
+        this.refreshTileViewports();
+        this.startTileViewportTicker();
+      }
+    });
     window.addEventListener("resize", () => this.updateTileViewports());
+
+    // Also cover modules initialized after the canvas has already become ready.
+    if (globalThis.canvas?.ready) {
+      this.refreshTileViewports();
+      this.startTileViewportTicker();
+    }
 
     this.tileViewportHooksInstalled = true;
   }
@@ -438,47 +451,54 @@ class HTMLToSceneV14 {
   static ensureTileViewportLayer() {
     if (this.tileViewportLayer?.isConnected) return this.tileViewportLayer;
 
-    const layer = document.createElement("div");
+    const layer = globalThis.document.createElement("div");
     layer.id = "html-to-scene-tile-viewports";
     Object.assign(layer.style, {
       position: "fixed",
+      inset: "0",
       overflow: "hidden",
       pointerEvents: "none",
       margin: "0",
       padding: "0",
       zIndex: "2"
     });
-    document.body.append(layer);
+    globalThis.document.body.append(layer);
     this.tileViewportLayer = layer;
     return layer;
   }
 
   static getTilePlaceables() {
     const canvas = globalThis.canvas;
-    // Foundry V14 exposes embedded placeables through the named canvas layer.
-    // Keep the legacy accessor as a fallback for older core versions.
     const layer = canvas?.getLayerByEmbeddedName?.("Tile");
     return layer?.placeables ?? canvas?.tiles?.placeables ?? canvas?.tiles?.tiles ?? [];
   }
 
+  static startTileViewportTicker() {
+    const ticker = globalThis.canvas?.app?.ticker;
+    if (!ticker || this.tileViewportTicker) return;
+    this.tileViewportTicker = () => {
+      this.updateTileViewports();
+    };
+    ticker.add(this.tileViewportTicker);
+  }
+
   static refreshTileViewports() {
-    const canvas = globalThis.canvas;
     const tiles = this.getTilePlaceables();
     const activeIds = new Set();
 
     for (const tile of tiles) {
-      const tileDocument = tile?.document;
-      const id = tileDocument?.id;
+      const doc = tile?.document;
+      const id = doc?.id;
       if (!id) continue;
 
       let rawUrl = "";
       try {
-        rawUrl = tileDocument.getFlag("html-to-scene", "url") ?? "";
+        rawUrl = doc.getFlag("html-to-scene", "url") ?? "";
       } catch {
-        rawUrl = tileDocument.flags?.["html-to-scene"]?.url ?? "";
+        rawUrl = doc.flags?.["html-to-scene"]?.url ?? "";
       }
       const pageUrl = this.getExternalPageUrl(rawUrl);
-      if (!pageUrl || tile.isVisible === false) continue;
+      if (!pageUrl) continue;
 
       activeIds.add(id);
       let entry = this.tileViewportFrames.get(id);
@@ -496,40 +516,12 @@ class HTMLToSceneV14 {
           border: "0",
           margin: "0",
           padding: "0",
-          transformOrigin: "center center",
+          transformOrigin: "0 0",
           pointerEvents: "auto",
           background: "transparent"
         });
-        const button = globalThis.document.createElement("button");
-        button.type = "button";
-        button.className = "htmltoscene-tile-pan-toggle";
-        button.textContent = game.i18n.localize("htmltoscene.tileViewport.pan");
-        button.title = button.textContent;
-        Object.assign(button.style, {
-          position: "absolute",
-          zIndex: "3",
-          pointerEvents: "auto",
-          padding: "3px 7px",
-          border: "1px solid #777",
-          borderRadius: "3px",
-          background: "rgba(20, 20, 20, 0.88)",
-          color: "#fff",
-          fontSize: "11px",
-          lineHeight: "1.4",
-          cursor: "pointer"
-        });
-        button.addEventListener("click", () => {
-          const panMode = iframe.style.pointerEvents !== "none";
-          iframe.style.pointerEvents = panMode ? "none" : "auto";
-          button.textContent = game.i18n.localize(
-            panMode ? "htmltoscene.tileViewport.interact" : "htmltoscene.tileViewport.pan"
-          );
-          button.title = button.textContent;
-          button.setAttribute("aria-pressed", String(panMode));
-        });
-        const layer = this.ensureTileViewportLayer();
-        layer.append(iframe, button);
-        entry = { iframe, button, url: pageUrl.href };
+        this.ensureTileViewportLayer().append(iframe);
+        entry = { iframe, url: pageUrl.href };
         this.tileViewportFrames.set(id, entry);
       } else if (entry.url !== pageUrl.href) {
         entry.iframe.src = pageUrl.href;
@@ -546,64 +538,51 @@ class HTMLToSceneV14 {
   static updateTileViewports() {
     const canvas = globalThis.canvas;
     const layer = this.tileViewportLayer;
-    if (!layer || !layer.isConnected || !canvas?.clientCoordinatesFromCanvas) return;
+    const view = canvas?.app?.view;
+    if (!layer || !layer.isConnected || !view) return;
 
-    // The overlay is fixed to the browser viewport. Foundry's conversion
-    // method accounts for the canvas stage pan, zoom, and canvas placement.
-    Object.assign(layer.style, {
-      display: "block",
-      left: "0",
-      top: "0",
-      width: "100vw",
-      height: "100vh"
-    });
+    const rect = view.getBoundingClientRect();
+    const rendererScreen = canvas.app?.renderer?.screen;
+    const ratioX = rect.width / (Number(rendererScreen?.width) || rect.width);
+    const ratioY = rect.height / (Number(rendererScreen?.height) || rect.height);
+    if (!rect.width || !rect.height || !ratioX || !ratioY) return;
 
+    // Pixi's worldTransform is the scene-to-renderer transform. Using it
+    // keeps the iframe in scene space while Foundry pans, zooms, or moves
+    // the Tile; the DOM overlay only converts renderer pixels to CSS pixels.
     for (const tile of this.getTilePlaceables()) {
       const id = tile?.document?.id;
       const entry = this.tileViewportFrames.get(id);
-      const doc = tile?.document;
-      if (!entry || !doc || tile.isVisible === false) continue;
-
-      const width = Number(doc.width);
-      const height = Number(doc.height);
-      if (!(width > 0) || !(height > 0)) {
-        entry.iframe.style.display = "none";
-        entry.button.style.display = "none";
+      const mesh = tile?.mesh;
+      if (!entry || !mesh || tile.isVisible === false) {
+        if (entry) entry.iframe.style.display = "none";
         continue;
       }
 
-      // Tile document x/y describe the unrotated top-left corner. Rotation
-      // is around the Tile's center, so transform its corners in scene space
-      // before converting them to browser client coordinates.
-      const angle = (Number(doc.rotation) || 0) * Math.PI / 180;
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
-      const cx = Number(doc.x) + width / 2;
-      const cy = Number(doc.y) + height / 2;
-      const toClient = (x, y) => {
-        const dx = x - width / 2;
-        const dy = y - height / 2;
-        return canvas.clientCoordinatesFromCanvas({
-          x: cx + dx * cos - dy * sin,
-          y: cy + dx * sin + dy * cos
-        });
-      };
-
-      const p0 = toClient(0, 0);
-      const p1 = toClient(width, 0);
-      const p3 = toClient(0, height);
-      if (![p0?.x, p0?.y, p1?.x, p1?.y, p3?.x, p3?.y].every(Number.isFinite)) {
+      const bounds = mesh.getLocalBounds?.();
+      const transform = mesh.worldTransform;
+      const width = Number(bounds?.width);
+      const height = Number(bounds?.height);
+      if (!bounds || !transform || !(width > 0) || !(height > 0)) {
         entry.iframe.style.display = "none";
-        entry.button.style.display = "none";
         continue;
       }
 
-      // A CSS matrix maps the iframe's native Tile-sized rectangle onto the
-      // transformed screen-space Tile, including rotation and zoom.
-      const a = (p1.x - p0.x) / width;
-      const b = (p1.y - p0.y) / width;
-      const cc = (p3.x - p0.x) / height;
-      const d = (p3.y - p0.y) / height;
+      // The iframe's top-left is the transformed local-bounds origin.
+      const left = rect.left + (transform.tx + transform.a * bounds.x + transform.c * bounds.y) * ratioX;
+      const top = rect.top + (transform.ty + transform.b * bounds.x + transform.d * bounds.y) * ratioY;
+      const a = transform.a * ratioX;
+      const b = transform.b * ratioY;
+      const cc = transform.c * ratioX;
+      const d = transform.d * ratioY;
+
+      // Let Foundry retain Tile editing when the Tiles layer is active.
+      // In normal play, the iframe receives pointer input directly.
+      const tileLayer = canvas.getLayerByEmbeddedName?.("Tile");
+      const editingTiles =
+        canvas.activeLayer === tileLayer ||
+        canvas.activeLayer?.constructor?.embeddedName === "Tile";
+
       Object.assign(entry.iframe.style, {
         display: "block",
         position: "absolute",
@@ -612,14 +591,9 @@ class HTMLToSceneV14 {
         left: "0",
         top: "0",
         transformOrigin: "0 0",
-        transform: "matrix(" + [a, b, cc, d, p0.x, p0.y].join(",") + ")",
-        opacity: String(Math.max(0, Math.min(1, Number(doc.alpha ?? 1))))
-      });
-      Object.assign(entry.button.style, {
-        display: "block",
-        position: "absolute",
-        left: (p0.x + 4) + "px",
-        top: (p0.y + 4) + "px"
+        transform: "matrix(" + [a, b, cc, d, left, top].join(",") + ")",
+        opacity: String(Math.max(0, Math.min(1, Number(tile.document.alpha ?? 1)))),
+        pointerEvents: editingTiles ? "none" : "auto"
       });
     }
   }
@@ -628,14 +602,16 @@ class HTMLToSceneV14 {
     const entry = this.tileViewportFrames.get(id);
     if (!entry) return;
     entry.iframe.remove();
-    entry.button?.remove();
     this.tileViewportFrames.delete(id);
   }
 
   static removeTileViewportLayer() {
+    const ticker = globalThis.canvas?.app?.ticker;
+    if (ticker && this.tileViewportTicker) ticker.remove(this.tileViewportTicker);
+    this.tileViewportTicker = null;
+
     for (const entry of this.tileViewportFrames.values()) {
       entry.iframe.remove();
-      entry.button?.remove();
     }
     this.tileViewportFrames.clear();
     this.tileViewportLayer?.remove();
