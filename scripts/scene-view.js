@@ -171,7 +171,7 @@ export class SceneViewController {
 
     if (settings.hidePaused) this.setVisibility("#pause", false);
     else this.setVisibility("#pause", Boolean(game.paused));
-    this.setVisibility("#smalltime-app", !settings.hideSmallTime);
+    this.setDisplay("#smalltime-app", !settings.hideSmallTime);
     this.setDisplay("#board", !settings.hideBoard);
     this.updateDimensions();
   }
@@ -210,7 +210,7 @@ export class SceneViewController {
 
   static updateSmallTime() {
     if (!this.activeSceneId) return;
-    this.setVisibility("#smalltime-app", !this.settings.hideSmallTime);
+    this.setDisplay("#smalltime-app", !this.settings.hideSmallTime);
   }
 
   static updateSceneControls() {
