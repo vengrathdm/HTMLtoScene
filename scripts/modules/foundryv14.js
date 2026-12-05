@@ -31,17 +31,24 @@ class HTMLToSceneV14 {
 
   static patchInitialization() {
     const originalInit = HTMLToScene.init;
-    HTMLToScene.init = async function (...args) {
-      // ApplicationV2 render hooks are synchronous, so preload the template
-      // during init using Foundry V14's documented Handlebars API.
+    HTMLToScene.init = function (...args) {
+      // Register settings synchronously during Foundry's init hook. Template
+      // loading is asynchronous and must not delay or race core registration.
+      const result = originalInit.apply(this, args);
       const handlebars = globalThis.foundry?.applications?.handlebars;
       const load = handlebars?.loadTemplates ?? globalThis.loadTemplates;
       if (typeof load !== "function") {
-        throw new Error("HTML to Scene | Foundry's Handlebars template loader is unavailable.");
+        console.error("HTML to Scene | Foundry's Handlebars template loader is unavailable.");
+        return result;
       }
-      const templates = await load.call(handlebars, [SCENE_SETTINGS_TEMPLATE]);
-      HTMLToSceneV14.sceneSettingsTemplate = templates?.[0] ?? null;
-      return originalInit.apply(this, args);
+      load.call(handlebars, [SCENE_SETTINGS_TEMPLATE])
+        .then((templates) => {
+          HTMLToSceneV14.sceneSettingsTemplate = templates?.[0] ?? null;
+        })
+        .catch((error) => {
+          console.error("HTML to Scene | Failed to load the scene settings template.", error);
+        });
+      return result;
     };
   }
 
