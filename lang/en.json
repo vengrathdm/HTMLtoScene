@@ -15,8 +15,6 @@
 			},
 			"fileLoc": {
 				"name": "Select HTML file",
-				"hint": "Enter the full HTTPS URL of an externally hosted HTML page. Foundry VTT 14 does not render local HTML files in scene iframes.",
-				"tip": "The hosting website must allow embedding in an iframe. Sites that block framing with X-Frame-Options or Content-Security-Policy frame-ancestors cannot be displayed."
 			},
 			"minUI": {
 				"name": "Minimal User Interface",
@@ -42,7 +40,6 @@
 					"bothplusfps": "Allow the hotbar, the cameras and the FPS meter",
 					"fpsonly": "Allow only FoundryVTT's FPS meter"
 				},
-				"desc": "Allows you to select how do you want the bottom controls be displayed."
 			},
 			"spaceRight": {
 				"name": "Respect Sidebar's Space",
