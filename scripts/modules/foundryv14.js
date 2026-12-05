@@ -167,11 +167,30 @@ class HTMLToSceneV14 {
     sync();
   }
 
+  static getExternalPageUrl(value) {
+    try {
+      const url = new URL(String(value ?? "").trim());
+      if (url.protocol !== "https:" || !url.hostname) return null;
+      return url;
+    } catch {
+      return null;
+    }
+  }
+
   static patchSceneRendering() {
     HTMLToScene.createIframe = function (height, width) {
+      const pageUrl = HTMLToSceneV14.getExternalPageUrl(this.fileLoc);
+      if (!pageUrl) {
+        globalThis.ui?.notifications?.error(
+          "HTML to Scene | Enter a valid HTTPS URL for an externally hosted HTML page in this scene's settings."
+        );
+        return null;
+      }
+
       const iframe = document.createElement("iframe");
       iframe.id = "html-to-scene";
-      iframe.src = this.fileLoc;
+      iframe.src = pageUrl.href;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
       iframe.setAttribute("frameborder", "0");
       iframe.title = "HTML to Scene";
       iframe.style.position = "absolute";
@@ -202,6 +221,11 @@ class HTMLToSceneV14 {
           ? this.calcSpacedWidth() + "px"
           : "100%";
       const iframe = this.createIframe("100%", width);
+      if (!iframe) {
+        this.restoreUI();
+        this._lastSceneWasHTML = false;
+        return;
+      }
       const anchorId = this._diceSoNiceInstalled
         ? "dice-box-canvas"
         : "pause";
@@ -213,9 +237,10 @@ class HTMLToSceneV14 {
         document.body.append(iframe);
       }
 
+      // V14 serves local HTML as text/plain. This V14 renderer therefore
+      // supports HTTPS-hosted pages only and intentionally provides no
+      // cross-origin access to Foundry data or the iframe document.
       Hooks.call("htmlToSceneReady", this);
-
-      if (this.passData) this.passDataToIFrame();
 
       if (this.iFrameRefreshRate > 0) {
         this._refreshingInterval = setInterval(() => {
@@ -255,6 +280,17 @@ class HTMLToSceneV14 {
       const iframe = document.getElementById("html-to-scene");
       if (iframe) iframe.src = iframe.src;
     };
+
+    // The legacy helpers require same-origin document access and cannot
+    // operate on externally hosted pages. Disable their waiting macros to
+    // avoid polling forever for the unavailable HTMLAccess object.
+    HTMLToScene.passDataToIFrame = function () {
+      console.warn("HTML to Scene | Foundry data sharing is unavailable for externally hosted pages.");
+    };
+    HTMLToScene.htmlAccessSetter = function () {};
+    HTMLToScene.htmlToSceneReadyMacro = function () {};
+    HTMLToScene.htmlToSceneIFrameReadyMacro = function () {};
+    HTMLToScene.htmlToSceneIFrameUpdatedMacro = function () {};
 
     HTMLToScene.swapPosition = function (nodeId) {
       const otherNode = document.getElementById(nodeId);
