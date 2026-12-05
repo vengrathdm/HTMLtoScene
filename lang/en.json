@@ -116,6 +116,13 @@
 				"name": "Heavy Handling The FoundryVTT Logo",
 				"hint": "When disabled, makes HTMLToScene to ONLY hide the logo when needed. (It won't show it up after a scene change. This allows some compatibility with some modules and themes that alter the logo that normally don't work)"
 			}
+		},
+		"tileViewport": {
+			"label": "HTML Viewport URL",
+			"placeholder": "HTTPS URL to an externally hosted HTML page",
+			"hint": "Displays this page inside the Tile's area. The viewport follows the Tile's position, size, rotation, canvas pan, and zoom.",
+			"pan": "Pan Canvas",
+			"interact": "Interact"
 		}
 	}
 }
