@@ -1,0 +1,453 @@
+import { HTMLToScene } from "../classes/HTMLToScene.js";
+
+const SCENE_SETTINGS_TEMPLATE =
+  "modules/html-to-scene/templates/sceneSettings.html";
+
+/**
+ * Foundry VTT 14 compatibility layer.
+ *
+ * The module's original scene settings template and document flags are kept,
+ * but the settings are mounted into SceneConfig's ApplicationV2 Basics tab.
+ * The UI helpers below use the DOM directly so the module no longer depends
+ * on Foundry's legacy global jQuery object.
+ */
+class HTMLToSceneV14 {
+  static install() {
+    Object.defineProperty(HTMLToScene, "flags", {
+      configurable: true,
+      get() {
+        return globalThis.canvas?.scene?.flags?.htmltoscene ?? {};
+      }
+    });
+
+    this.patchInitialization();
+    this.patchSceneConfiguration();
+    this.patchSceneRendering();
+    this.patchUI();
+    this.patchDebugMode();
+  }
+
+  static patchInitialization() {
+    const originalInit = HTMLToScene.init;
+    HTMLToScene.init = async function (...args) {
+      // The SceneConfig render hook is synchronous. Preload and compile the
+      // Handlebars template during init so it is available when the sheet opens.
+      await loadTemplates([SCENE_SETTINGS_TEMPLATE]);
+      return originalInit.apply(this, args);
+    };
+  }
+
+  static patchSceneConfiguration() {
+    HTMLToScene.renderSceneConfig = (application, element, context) => {
+      const root =
+        element instanceof HTMLElement
+          ? element
+          : element?.[0] instanceof HTMLElement
+            ? element[0]
+            : application?.element;
+
+      if (!root) return;
+
+      const renderer = globalThis.Handlebars?.partials?.[SCENE_SETTINGS_TEMPLATE];
+      if (typeof renderer !== "function") {
+        console.error(
+          "HTML to Scene | The scene settings template was not loaded. Re-enable the module or refresh the world."
+        );
+        return;
+      }
+
+      const scene = application?.document ?? context?.document;
+      const savedFlags = scene?.flags?.htmltoscene ?? {};
+      const settings = {
+        enable: false,
+        fileLoc: "",
+        minUI: true,
+        keepTop: true,
+        keepPlayerList: false,
+        keepBottomControls: 0,
+        spaceRight: true,
+        rightDisabled: false,
+        hidePaused: false,
+        hideSmallTime: false,
+        hideBoard: false,
+        passData: false,
+        dataUpdateRate: 0,
+        iFrameRefreshRate: 0,
+        autoMacrosEnabled: false,
+        selfReadyMacroName: "",
+        iframeReadyMacroName: "",
+        iframeUpdatedMacroName: "",
+        ...savedFlags
+      };
+
+      const template = document.createElement("template");
+      template.innerHTML = renderer(settings).trim();
+
+      const panel =
+        template.content.querySelector(".tab[data-tab='htmltoscene']") ??
+        template.content.firstElementChild;
+
+      if (!panel) return;
+
+      // A V2 sheet owns its tab navigation. Mount our controls inside the
+      // native Basics tab rather than creating a legacy ApplicationV1 tab.
+      panel.classList.remove("tab");
+      panel.removeAttribute("data-tab");
+      panel.querySelectorAll("script").forEach((script) => script.remove());
+      panel.querySelectorAll("[onclick]").forEach((node) => {
+        node.removeAttribute("onclick");
+      });
+
+      const basicsTab = Array.from(root.querySelectorAll("[data-tab='basics']")).find(
+        (node) => !node.matches("button, a, [role='tab']")
+      );
+      const target = basicsTab ?? root.querySelector("form") ?? root;
+
+      const heading = document.createElement("h3");
+      heading.className = "form-header";
+      heading.innerHTML =
+        '<i class="fa-solid fa-file-code" aria-hidden="true"></i> ' +
+        game.i18n.localize("htmltoscene.modulename");
+      panel.prepend(heading);
+      panel.classList.add("html-to-scene-v14-settings");
+      target.append(panel);
+
+      this.bindSceneSettings(panel, application);
+    };
+  }
+
+  static bindSceneSettings(panel, application) {
+    const query = (name) =>
+      panel.querySelector('[name="flags.htmltoscene.' + name + '"]');
+
+    const enabled = query("enable");
+    const minimalUI = query("minUI");
+    const passData = query("passData");
+    const autoMacros = query("autoMacrosEnabled");
+    const dataRate = panel.querySelector("#dataUpdateRateID");
+    const macroSettings = panel.querySelector(".htmltosceneAutoMacros");
+    const editable = application?.isEditable !== false;
+
+    const sync = () => {
+      const isEnabled = editable && Boolean(enabled?.checked);
+      panel.querySelectorAll(".htmltosceneEnabledOnly").forEach((input) => {
+        input.disabled = !isEnabled;
+      });
+      panel.querySelectorAll(".htmltosceneMinUIOnly").forEach((input) => {
+        input.disabled = !isEnabled || !minimalUI?.checked;
+      });
+      if (dataRate) dataRate.disabled = !isEnabled || !passData?.checked;
+      if (macroSettings) macroSettings.hidden = !autoMacros?.checked;
+    };
+
+    [enabled, minimalUI, passData, autoMacros].forEach((input) => {
+      input?.addEventListener("change", sync);
+    });
+    sync();
+  }
+
+  static patchSceneRendering() {
+    HTMLToScene.createIframe = function (height, width) {
+      const iframe = document.createElement("iframe");
+      iframe.id = "html-to-scene";
+      iframe.src = this.fileLoc;
+      iframe.setAttribute("frameborder", "0");
+      iframe.title = "HTML to Scene";
+      iframe.style.position = "absolute";
+      iframe.style.left = "0";
+      iframe.style.top = "0";
+      iframe.style.width = width;
+      iframe.style.height = height;
+      iframe.style.border = "0";
+      this._iFrameNode = iframe;
+      return iframe;
+    };
+
+    HTMLToScene.replace = function () {
+      if (!this.enabled) {
+        this.restoreUI();
+        this._lastSceneWasHTML = false;
+        return;
+      }
+
+      this._lastSceneWasHTML = true;
+      this.stopActiveIntervals();
+      this.setUI();
+      this._iFrameNode?.remove();
+      this._iFrameNode = null;
+
+      const width =
+        this.spaceRight && !this.rightDisabled
+          ? this.calcSpacedWidth() + "px"
+          : "100%";
+      const iframe = this.createIframe("100%", width);
+      const anchorId = this._diceSoNiceInstalled
+        ? "dice-box-canvas"
+        : "pause";
+      const anchor = document.getElementById(anchorId);
+
+      if (anchor?.parentElement) {
+        anchor.parentElement.insertBefore(iframe, anchor);
+      } else {
+        document.body.append(iframe);
+      }
+
+      Hooks.call("htmlToSceneReady", this);
+
+      if (this.passData) this.passDataToIFrame();
+
+      if (this.iFrameRefreshRate > 0) {
+        this._refreshingInterval = setInterval(() => {
+          this.refreshIFrame();
+        }, this.iFrameRefreshRate);
+      }
+    };
+
+    HTMLToScene.calcSpacedWidth = function () {
+      const rightControls = document.getElementById("ui-right");
+      const rightWidth = rightControls?.offsetWidth ?? 0;
+      const viewportWidth =
+        window.innerWidth ||
+        document.documentElement.clientWidth ||
+        document.body.clientWidth;
+      return Math.max(0, viewportWidth - rightWidth);
+    };
+
+    HTMLToScene.updateDimensions = function () {
+      if (this.enabled && this.spaceRight && !this.rightDisabled) {
+        const iframe = document.getElementById("html-to-scene");
+        if (!iframe) return;
+        iframe.style.width = this.calcSpacedWidth() + "px";
+        iframe.style.height = "100%";
+      }
+    };
+
+    HTMLToScene.pauseControl = function () {
+      if (!this.enabled) return;
+      this.nodeVisibility(
+        document.getElementById("pause"),
+        game.paused ? "visible" : "hidden"
+      );
+    };
+
+    HTMLToScene.refreshIFrame = function () {
+      const iframe = document.getElementById("html-to-scene");
+      if (iframe) iframe.src = iframe.src;
+    };
+
+    HTMLToScene.swapPosition = function (nodeId) {
+      const otherNode = document.getElementById(nodeId);
+      if (!otherNode || !this._iFrameNode) return;
+      const zIndex = Number.parseInt(
+        getComputedStyle(otherNode).getPropertyValue("z-index"),
+        10
+      );
+      if (Number.isFinite(zIndex)) {
+        this._iFrameNode.style.zIndex = String(zIndex - 1);
+      }
+    };
+  }
+
+  static patchUI() {
+    HTMLToScene.nodeVisibility = function (node, visibility) {
+      const element =
+        typeof node === "string" ? document.querySelector(node) : node;
+      if (!(element instanceof HTMLElement)) return;
+
+      if (
+        visibility === "visible" &&
+        element.id === "logo" &&
+        !this.showFoundryLogo
+      ) {
+        return;
+      }
+
+      if (visibility === "visible" || visibility === "hidden") {
+        element.style.visibility = visibility;
+      } else if (visibility === "toggle") {
+        element.style.visibility =
+          element.style.visibility === "hidden" ? "visible" : "hidden";
+      }
+    };
+
+    HTMLToScene.isDOMNodeShown = function (element) {
+      if (!(element instanceof HTMLElement)) return false;
+      const style = getComputedStyle(element);
+      return style.visibility !== "hidden" && style.display !== "none";
+    };
+
+    HTMLToScene.getBottomStatus = function () {
+      const hotbar = this.isDOMNodeShown(document.getElementById("hotbar"));
+      const camera = this.isDOMNodeShown(
+        document.getElementById("camera-views")
+      );
+      const fps = this.isDOMNodeShown(document.getElementById("fps"));
+      const status = Number(hotbar) + Number(camera) * 2 + Number(fps) * 3;
+      return !hotbar && !camera && fps ? 7 : status;
+    };
+
+    HTMLToScene.setBottomStatus = function (status) {
+      const states = {
+        0: [false, false, false],
+        1: [true, false, false],
+        2: [false, true, false],
+        3: [true, true, false],
+        4: [true, false, true],
+        5: [false, true, true],
+        6: [true, true, true],
+        7: [false, false, true]
+      };
+      const [hotbar, camera, fps] = states[status] ?? states[0];
+      this.nodeVisibility(document.getElementById("hotbar"), hotbar ? "visible" : "hidden");
+      this.nodeVisibility(
+        document.getElementById("camera-views"),
+        camera ? "visible" : "hidden"
+      );
+      this.nodeVisibility(document.getElementById("fps"), fps ? "visible" : "hidden");
+    };
+
+    HTMLToScene.getLeftStatus = function () {
+      const logo = this.isDOMNodeShown(document.getElementById("logo"));
+      const controls = this.isDOMNodeShown(document.getElementById("controls"));
+      const players = this.isDOMNodeShown(document.getElementById("players"));
+      const status = Number(logo) + Number(controls) * 2 + Number(players) * 3;
+      return !logo && !controls && players ? 7 : status;
+    };
+
+    HTMLToScene.setLeftStatus = function (status) {
+      const states = {
+        0: [false, false, false],
+        1: [true, false, false],
+        2: [false, true, false],
+        3: [true, true, false],
+        4: [true, false, true],
+        5: [false, true, true],
+        6: [true, true, true],
+        7: [false, false, true]
+      };
+      const [logo, controls, players] = states[status] ?? states[0];
+      this.nodeVisibility(document.getElementById("logo"), logo ? "visible" : "hidden");
+      this.nodeVisibility(
+        document.getElementById("controls"),
+        controls ? "visible" : "hidden"
+      );
+      this.nodeVisibility(
+        document.getElementById("players"),
+        players ? "visible" : "hidden"
+      );
+    };
+
+    HTMLToScene.setUI = function () {
+      if (!this._lastSceneWasHTML) {
+        this._oldBottomStatus = this.getBottomStatus();
+        this._oldLeftStatus = this.getLeftStatus();
+      }
+
+      if (this.minUI) {
+        this.setLeftStatus(0);
+        this.setBottomStatus(0);
+        this.nodeVisibility(
+          document.getElementById("ui-right"),
+          this.rightDisabled ? "hidden" : "visible"
+        );
+        this.nodeVisibility(
+          document.getElementById("ui-top"),
+          this.rightDisabled || this.keepTop ? "visible" : "hidden"
+        );
+      } else {
+        this.setLeftStatus(this._oldLeftStatus);
+        this.setBottomStatus(this._oldBottomStatus);
+        this.nodeVisibility(document.getElementById("ui-top"), "visible");
+        this.nodeVisibility(
+          document.getElementById("ui-right"),
+          this.rightDisabled ? "hidden" : "visible"
+        );
+      }
+
+      this.nodeVisibility(
+        document.getElementById("pause"),
+        this.hidePaused ? "hidden" : game.paused ? "visible" : "hidden"
+      );
+      if (this.keepTop) {
+        this.nodeVisibility(document.getElementById("ui-top"), "visible");
+      }
+      if (this.keepPlayerList) {
+        this.nodeVisibility(document.getElementById("ui-left"), "visible");
+        this.setLeftStatus(7);
+      }
+
+      this.nodeVisibility(document.getElementById("ui-bottom"), "visible");
+      this.setBottomStatus(this.keepBottomControls);
+
+      const board = document.getElementById("board");
+      if (board) board.style.display = this.hideBoard ? "none" : "";
+
+      this.updateSmallTime();
+    };
+
+    HTMLToScene.restoreUI = function () {
+      this._iFrameNode?.remove();
+      this._iFrameNode = null;
+      this.FoundryVTTAccess = null;
+      this.HTMLAccess = null;
+
+      [
+        "#ui-left",
+        "#ui-bottom",
+        "#hotbar",
+        "#ui-top",
+        "#ui-right"
+      ].forEach((selector) => this.nodeVisibility(selector, "visible"));
+
+      if (game.paused) {
+        this.nodeVisibility(document.getElementById("pause"), "visible");
+      } else {
+        this.nodeVisibility(document.getElementById("pause"), "hidden");
+      }
+
+      const board = document.getElementById("board");
+      if (board) board.style.display = "";
+      const smallTime = document.getElementById("smalltime-app");
+      if (smallTime) smallTime.style.display = "";
+
+      this.stopActiveIntervals();
+      this.setBottomStatus(this._oldBottomStatus);
+      this.setLeftStatus(this._oldLeftStatus);
+    };
+
+    HTMLToScene.updateSmallTime = function () {
+      const smallTime = document.getElementById("smalltime-app");
+      if (!smallTime) return;
+      smallTime.style.display =
+        this.enabled && this.hideSmallTime ? "none" : "";
+    };
+
+    HTMLToScene.updateSceneControls = function () {
+      if (!this.enabled) return;
+
+      if (this.keepPlayerList) {
+        this.nodeVisibility(document.getElementById("ui-left"), "visible");
+        this.setLeftStatus(7);
+      } else {
+        this.setLeftStatus(this.minUI ? 0 : this._oldLeftStatus);
+      }
+
+      this.setBottomStatus(this.minUI ? this.keepBottomControls : this._oldBottomStatus);
+    };
+  }
+
+  static patchDebugMode() {
+    HTMLToScene.debugMode = function () {
+      const debug =
+        game?.user?.name === "debug" ||
+        Boolean(globalThis.CONFIG?.debug?.moduleDebug);
+      if (debug) {
+        if (globalThis.CONFIG?.debug) globalThis.CONFIG.debug.hooks = true;
+        window.HTMLToScene = this;
+      }
+      return debug;
+    };
+  }
+}
+
+export { HTMLToSceneV14 };
