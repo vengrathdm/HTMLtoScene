@@ -42,25 +42,21 @@
 			},
 			"spaceRight": {
 				"name": "Respeta El Espacio De La Barra Lateral",
-				"desc": "Mantiene la página de lienzo completo dentro del espacio disponible a la izquierda de la barra lateral visible.",
-				"tip": "Puedes cambiar el color del fondo de la escena para cambiar el color que se muestra bajo los controles."
+				"desc": "Mantiene la página de lienzo completo dentro del espacio disponible a la izquierda de la barra lateral visible."
 			},
 			"rightDisabled": {
 				"name": "Esconder La Barra Lateral",
-				"desc": "Esconde la barra lateral, reactivando el intercambiador de escenas en la parte superior. (Ideal si tu grupo se comunica por chat de voz o no necesita lanzar dados).",
-				"tip": "Posiblemente querrás tener otra escena visible para ganar de vuelta los controles normales de FoundryVTT. (Si no, siempre puedes desactivar el modulo para la escena actual)."
+				"desc": "Esconde la barra lateral, reactivando el intercambiador de escenas en la parte superior. (Ideal si tu grupo se comunica por chat de voz o no necesita lanzar dados)."
 			},
 			"viewportMode": {
 				"name": "Ubicación de la página",
 				"full": "Lienzo completo",
-				"fixed": "Resolución fija (coordenadas de escena)",
-				"desc": "Lienzo completo ocupa el área disponible. Resolución fija coloca la página en las coordenadas (0, 0) de la escena y sigue el desplazamiento y zoom del lienzo."
+				"fixed": "Resolución fija (coordenadas de escena)"
 			},
 			"viewportResolution": {
 				"name": "Resolución fija de la página",
 				"width": "Ancho (px)",
-				"height": "Alto (px)",
-				"desc": "Tamaño de la página en píxeles de escena. Se puede desplazar fuera de la vista y ampliar o reducir como el resto del contenido de la escena."
+				"height": "Alto (px)"
 			},
 			"panCanvas": {
 				"enable": "Desplazar el lienzo",
