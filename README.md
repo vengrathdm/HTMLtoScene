@@ -31,7 +31,9 @@ Here is the full list of options. Including those not included in the image.
 |3|Keep Scene Changer|Keeps the Scene Changer at the top in ANY case.|
 |4|Keep Player List|The same, but for the player list.|
 |5|Keep Bottom Controls|The same, but this one allows you to select if you want to show any combination of the following: the macro hotbar, cameras, FoundryVTT's fps meter (Keep in mind that the fps meter given by Foundry doesn't have to be fully accurate to the fps of the iframe).|
-|6|Respect Sidebar's Space| Keeps the Full Canvas iframe within the visible area to the left of the sidebar. The available width is recalculated when the sidebar is collapsed or expanded.\n|7|Page Placement| Selects Full Canvas or Fixed Resolution. Fixed Resolution anchors the page at scene coordinates `(0, 0)` and follows canvas pan and zoom.\n|8|Fixed Page Resolution| Sets the width and height in scene pixels when Fixed Resolution is selected.
+|6|Respect Sidebar's Space| Keeps the Full Canvas iframe within the visible area to the left of the sidebar. The available width is recalculated when the sidebar is collapsed or expanded. 
+|7|Page Placement| Selects Full Canvas or Fixed Resolution. Fixed Resolution anchors the page at scene coordinates `(0, 0)` and follows canvas pan and zoom. 
+|8|Fixed Page Resolution| Sets the width and height in scene pixels when Fixed Resolution is selected.
 |9|Hide Sidebar| Hides the sidebar from the UI. It will enable the Scene Changer back to allow you some way of going back. |
 |10|Hide 'Game Paused' | Hides the 'Game Paused' when enabled |
 |11|Hide 'SmallTime' | Hides [unsoluble's SmallTime clock](https://github.com/unsoluble/smalltime) (if active) |
