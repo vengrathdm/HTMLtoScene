@@ -1,0 +1,10 @@
+{
+  "htmltoscene": {
+    "worldsettings": {
+      "showLogo": {
+        "name": "Mostrar el logotipo de Foundry",
+        "hint": "Controla si se puede mostrar el logotipo de Foundry mientras HTML a escena está activo."
+      }
+    }
+  }
+}
