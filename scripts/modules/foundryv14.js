@@ -580,8 +580,9 @@ class HTMLToSceneV14 {
       const centerX = (bounds.x + bounds.width / 2) * ratioX;
       const centerY = (bounds.y + bounds.height / 2) * ratioY;
       const angle = Math.atan2(matrix.b, matrix.a);
-      const width = Math.max(1, Number(tile.document.width) || 1);
-      const height = Math.max(1, Number(tile.document.height) || 1);
+      const localBounds = mesh.getLocalBounds?.();
+      const width = Math.max(1, Number(localBounds?.width) || Number(tile.document.width) || 1);
+      const height = Math.max(1, Number(localBounds?.height) || Number(tile.document.height) || 1);
       const renderedWidth = width * scaleX * ratioX;
       const renderedHeight = height * scaleY * ratioY;
 
