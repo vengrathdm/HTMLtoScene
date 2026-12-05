@@ -118,18 +118,22 @@ export class SceneViewController {
 
   static apply(settings) {
     this.captureUI();
-    const minUI = Boolean(settings.minUI);
-    if (minUI) {
+    if (settings.minUI) {
       this.setVisibility("#ui-left", Boolean(settings.keepPlayerList));
+      this.setVisibility("#logo", false);
+      this.setVisibility("#controls", false);
+      this.setVisibility("#players", Boolean(settings.keepPlayerList));
       this.setVisibility("#ui-top", Boolean(settings.keepTop));
       this.setVisibility("#ui-right", !settings.rightDisabled);
       this.applyBottomControls(Number(settings.keepBottomControls) || 0);
     } else {
-      this.restoreSelectorVisibility(["#ui-left", "#ui-bottom", "#ui-top", "#ui-right", "#logo", "#controls", "#players", "#hotbar", "#camera-views", "#fps"]);
+      this.restoreSelectorVisibility([
+        "#ui-left", "#ui-bottom", "#ui-top", "#ui-right", "#logo", "#controls",
+        "#players", "#hotbar", "#camera-views", "#fps"
+      ]);
       if (settings.rightDisabled) this.setVisibility("#ui-right", false);
     }
 
-    if (settings.keepPlayerList) this.setVisibility("#ui-left", true);
     if (settings.hidePaused) this.setVisibility("#pause", false);
     else this.setVisibility("#pause", Boolean(game.paused));
     this.setVisibility("#smalltime-app", !settings.hideSmallTime);
