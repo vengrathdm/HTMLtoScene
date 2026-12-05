@@ -40,60 +40,73 @@ export function registerSceneConfig() {
 }
 
 function fields(s) {
+  const base = "htmltoscene.scenesettings.";
+  const localize = (key, fallback) => {
+    const value = game.i18n.localize(base + key);
+    return value === base + key ? fallback : value;
+  };
   const checkbox = (key, label, help = "") => `
     <div class="form-group">
-      <label for="htmltoscene-${key}">${label}</label>
+      <label for="htmltoscene-${key}">${escapeHTML(label)}</label>
       <input id="htmltoscene-${key}" type="checkbox" name="flags.${FLAG_SCOPE}.${key}" data-dtype="Boolean" ${s[key] ? "checked" : ""}>
-      ${help ? `<p class="notes">${help}</p>` : ""}
+      ${help ? `<p class="notes">${escapeHTML(help)}</p>` : ""}
     </div>`;
-  const text = (key, label, help = "") => `
+  const text = (key, label, help = "", placeholder = "") => `
     <div class="form-group">
-      <label for="htmltoscene-${key}">${label}</label>
-      <input id="htmltoscene-${key}" type="text" name="flags.${FLAG_SCOPE}.${key}" data-dtype="String" value="${escapeHTML(s[key] ?? "")}">
-      ${help ? `<p class="notes">${help}</p>` : ""}
+      <label for="htmltoscene-${key}">${escapeHTML(label)}</label>
+      <input id="htmltoscene-${key}" type="text" name="flags.${FLAG_SCOPE}.${key}" data-dtype="String" value="${escapeHTML(s[key] ?? "")}" ${placeholder ? `placeholder="${escapeHTML(placeholder)}"` : ""}>
+      ${help ? `<p class="notes">${escapeHTML(help)}</p>` : ""}
     </div>`;
   const select = (key, label, options, help = "") => `
     <div class="form-group">
-      <label for="htmltoscene-${key}">${label}</label>
+      <label for="htmltoscene-${key}">${escapeHTML(label)}</label>
       <select id="htmltoscene-${key}" name="flags.${FLAG_SCOPE}.${key}" data-dtype="Number">
-        ${options.map(([value, name]) => `<option value="${value}" ${Number(s[key]) === value ? "selected" : ""}>${name}</option>`).join("")}
+        ${options.map(([value, name]) => `<option value="${value}" ${Number(s[key]) === value ? "selected" : ""}>${escapeHTML(name)}</option>`).join("")}
       </select>
-      ${help ? `<p class="notes">${help}</p>` : ""}
+      ${help ? `<p class="notes">${escapeHTML(help)}</p>` : ""}
     </div>`;
 
+  const bottom = [
+    [0, "defaultnone", "Hide all bottom controls"], [1, "macrobaronly", "Hotbar only"],
+    [2, "camerasonly", "Camera controls only"], [3, "both", "Hotbar and camera controls"],
+    [4, "macroplusfps", "Hotbar and FPS"], [5, "cameraplusfps", "Camera controls and FPS"],
+    [6, "bothplusfps", "Hotbar, camera controls and FPS"], [7, "fpsonly", "FPS only"]
+  ].map(([value, key, fallback]) => [value, localize(`keepBottomControls.values.${key}`, fallback)]);
+  const dataRates = [
+    [0, "default", "Do not refresh automatically"], [1, "fivesec", "Every 5 seconds"],
+    [2, "onesec", "Every second"], [3, "halfsec", "Every 500 milliseconds"],
+    [4, "cuarterofasec", "Every 250 milliseconds"], [5, "realtime", "Every 10 milliseconds"]
+  ].map(([value, key, fallback]) => [value, localize(`dataUpdateRate.values.${key}`, fallback)]);
+  const refreshRates = [
+    [0, "defaultnone", "Never"], [60000, "oneminute", "Every minute"],
+    [30000, "thirtyseconds", "Every 30 seconds"], [15000, "fifteenseconds", "Every 15 seconds"],
+    [10000, "tenseconds", "Every 10 seconds"], [5000, "fiveseconds", "Every 5 seconds"]
+  ].map(([value, key, fallback]) => [value, localize(`iFrameRefreshRate.values.${key}`, fallback)]);
+
   return `
-    <p class="notes">Use only trusted HTML files and websites. External sites must allow iframe embedding. Local paths should be served by Foundry (for example, /modules/your-module/page.html).</p>
-    ${checkbox("enable", "Enable HTML content for this scene")}
-    ${text("fileLoc", "HTML path or embeddable HTTP(S) URL")}
-    <h3>Foundry interface</h3>
-    ${checkbox("minUI", "Use minimal Foundry interface")}
-    ${checkbox("keepTop", "Keep scene navigation visible")}
-    ${checkbox("keepPlayerList", "Keep player list visible")}
-    ${select("keepBottomControls", "Bottom controls to keep visible", [
-      [0, "None"], [1, "Hotbar only"], [2, "Camera controls only"], [3, "Hotbar and camera controls"],
-      [4, "Hotbar and FPS"], [5, "Camera controls and FPS"], [6, "Hotbar, camera controls and FPS"], [7, "FPS only"]
-    ])}
-    ${checkbox("spaceRight", "Reserve space for the right sidebar")}
-    ${checkbox("rightDisabled", "Hide the right sidebar")}
-    <h3>Display</h3>
-    ${checkbox("hidePaused", "Hide the pause indicator")}
-    ${checkbox("hideSmallTime", "Hide the SmallTime clock")}
-    ${checkbox("hideBoard", "Hide the Foundry canvas board")}
-    <h3>Iframe and compatibility</h3>
-    ${select("iFrameRefreshRate", "Automatically reload the iframe", [
-      [0, "Never"], [60000, "Every minute"], [30000, "Every 30 seconds"], [15000, "Every 15 seconds"],
-      [10000, "Every 10 seconds"], [5000, "Every 5 seconds"]
-    ])}
-    ${checkbox("passData", "Enable legacy Foundry API access (same-origin only)", "Exposes selected Foundry globals and the HTMLAccess document reference to trusted same-origin HTML. Do not enable for untrusted content.")}
-    ${select("dataUpdateRate", "Refresh legacy API reference", [
-      [0, "Disabled"], [1, "Every 5 seconds"], [2, "Every second"], [3, "Every 500 ms"],
-      [4, "Every 250 ms"], [5, "Every 10 ms (high CPU usage)"]
-    ])}
-    ${checkbox("autoMacrosEnabled", "Enable legacy macro callbacks", "Macros execute with the permissions of the current user. Only select trusted macros.")}
-    ${text("selfReadyMacroName", "Scene-ready macro name")}
-    ${text("iframeReadyMacroName", "Iframe-ready macro name")}
-    ${text("iframeUpdatedMacroName", "Iframe-updated macro name")}
-    <p class="notes">Changing these settings takes effect when the scene is next activated or re-rendered.</p>
+    <p class="notes">${localize("fileLoc.hint", "Use a Foundry-served HTML path or an embeddable HTTP(S) URL.")}</p>
+    ${checkbox("enable", localize("enable.name", "Enable HTML to Scene"), localize("enable.desc", "Enable HTML content for this scene."))}
+    ${text("fileLoc", localize("fileLoc.name", "HTML file or URL"), localize("fileLoc.tip", "Use trusted, embeddable content."), localize("pathPlaceholder", ""))}
+    <h3>${localize("uisettings", "Interface settings")}</h3>
+    ${checkbox("minUI", localize("minUI.name", "Minimal Foundry interface"), localize("minUI.desc", "Hide selected Foundry interface elements."))}
+    ${checkbox("keepTop", localize("keepTop.name", "Keep scene navigation visible"), localize("keepTop.desc", "Keep the scene navigation visible."))}
+    ${checkbox("keepPlayerList", localize("keepPlayerList.name", "Keep player list visible"), localize("keepPlayerList.desc", "Keep the player list visible."))}
+    ${select("keepBottomControls", localize("keepBottomControls.name", "Bottom controls"), bottom, localize("keepBottomControls.desc", "Choose which bottom controls remain visible."))}
+    ${checkbox("spaceRight", localize("spaceRight.name", "Reserve right sidebar space"), `${localize("spaceRight.desc", "Reserve space for the right sidebar.")} ${localize("spaceRight.tip", "")}`)}
+    ${checkbox("rightDisabled", localize("rightDisabled.name", "Hide right sidebar"), `${localize("rightDisabled.desc", "Hide the right sidebar.")} ${localize("rightDisabled.tip", "")}`)}
+    <h3>${localize("miscsettings", "Display settings")}</h3>
+    ${checkbox("hidePaused", localize("hidePaused.name", "Hide pause indicator"), localize("hidePaused.desc", "Hide the pause indicator."))}
+    ${checkbox("hideSmallTime", localize("hideSmallTime.name", "Hide SmallTime clock"), localize("hideSmallTime.desc", "Hide the SmallTime clock."))}
+    ${checkbox("hideBoard", localize("hideBoard.name", "Hide Foundry board"), `${localize("hideBoard.desc", "Hide the Foundry board.")} ${localize("hideBoard.tip", "")}`)}
+    <h3>${localize("advsettings", "Advanced settings")}</h3>
+    ${select("iFrameRefreshRate", localize("iFrameRefreshRate.name", "Iframe auto-refresh"), refreshRates, `${localize("iFrameRefreshRate.desc", "Force a full iframe reload.")} ${localize("iFrameRefreshRate.tip", "")}`)}
+    ${checkbox("passData", localize("passData.name", "Enable legacy Foundry API bridge"), `${localize("passData.desc", "Expose a compatibility object to trusted same-origin HTML.")} ${localize("passData.tip", "")}`)}
+    ${select("dataUpdateRate", localize("dataUpdateRate.name", "Legacy API refresh interval"), dataRates, `${localize("dataUpdateRate.desc", "Set how often the compatibility object is recreated.")} ${localize("dataUpdateRate.tip", "")}`)}
+    ${checkbox("autoMacrosEnabled", localize("autoMacros.name", "Automated macros"), localize("autoMacros.desc", "Run macros on legacy lifecycle callbacks."))}
+    ${text("selfReadyMacroName", localize("autoMacros.htmltosceneReadyMacro", "Scene-ready macro name"))}
+    ${text("iframeReadyMacroName", localize("autoMacros.iframeReadyMacro", "Iframe-ready macro name"))}
+    ${text("iframeUpdatedMacroName", localize("autoMacros.iframeUpdatedMacro", "Iframe-updated macro name"))}
+    <p class="notes">${localize("rememberjsexecution", "Only load HTML and JavaScript that you trust.")}</p>
   `;
 }
 
