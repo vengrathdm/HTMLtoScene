@@ -408,7 +408,7 @@ class HTMLToSceneV14 {
   static addTileViewportField(application, element) {
     if (!element || element.querySelector?.(".htmltoscene-tile-url")) return;
 
-    const form = element.querySelector?.("form");
+    const form = element.matches?.("form") ? element : element.querySelector?.("form");
     const tab = form?.querySelector(".tab") ?? form;
     if (!tab) return;
 
