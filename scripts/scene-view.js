@@ -50,6 +50,7 @@ export class SceneViewController {
       if (settings.passData && !this.bridgeRequested) {
         this.bridgeRequested = true;
         this.installLegacyBridge(this.frame);
+        if (this.bridgeReady) Hooks.callAll(LEGACY_HOOKS.ready, this);
       } else if (!settings.passData && this.bridgeRequested) {
         try { delete this.frame.contentWindow.FoundryVTT; } catch {}
         delete window.HTMLAccess;
