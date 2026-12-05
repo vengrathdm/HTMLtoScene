@@ -13,6 +13,9 @@ const SCENE_SETTINGS_TEMPLATE =
 class HTMLToSceneV14 {
   static sceneSettingsTemplate = null;
   static resizeHandlerInstalled = false;
+  static tileViewportLayer = null;
+  static tileViewportFrames = new Map();
+  static tileViewportHooksInstalled = false;
 
   static install() {
     Object.defineProperties(HTMLToScene, {
@@ -26,6 +29,7 @@ class HTMLToSceneV14 {
     this.patchInitialization();
     this.patchSceneConfiguration();
     this.patchSceneRendering();
+    this.installTileViewports();
     this.patchUI();
     this.patchDebugMode();
   }
@@ -364,6 +368,219 @@ class HTMLToSceneV14 {
         iframeLayer.style.zIndex = String(zIndex - 1);
       }
     };
+  }
+
+
+  /**
+   * Add a per-Tile HTTPS URL field and render one iframe overlay for each
+   * configured Tile. The overlay follows the Tile's Pixi world transform.
+   */
+  static installTileViewports() {
+    if (this.tileViewportHooksInstalled) return;
+
+    Hooks.on("renderApplicationV2", (application, element) => {
+      const TileConfig = globalThis.foundry?.applications?.sheets?.TileConfig;
+      const isTileConfig = TileConfig
+        ? application instanceof TileConfig
+        : application?.constructor?.name === "TileConfig";
+      if (isTileConfig && application?.document?.documentName === "Tile") {
+        this.addTileViewportField(application, element);
+      }
+    });
+
+    Hooks.on("canvasReady", () => this.refreshTileViewports());
+    Hooks.on("canvasPan", () => this.updateTileViewports());
+    Hooks.on("refreshObject", (placeable) => {
+      if (placeable?.document?.documentName === "Tile") this.updateTileViewports();
+    });
+    Hooks.on("createTile", () => this.refreshTileViewports());
+    Hooks.on("updateTile", () => this.refreshTileViewports());
+    Hooks.on("deleteTile", (tileDocument) => {
+      this.removeTileViewport(tileDocument?.id);
+      this.updateTileViewports();
+    });
+    Hooks.on("canvasTearDown", () => this.removeTileViewportLayer());
+    window.addEventListener("resize", () => this.updateTileViewports());
+
+    this.tileViewportHooksInstalled = true;
+  }
+
+  static addTileViewportField(application, element) {
+    if (!element || element.querySelector?.(".htmltoscene-tile-url")) return;
+
+    const form = element.querySelector?.("form");
+    const tab = form?.querySelector(".tab") ?? form;
+    if (!tab) return;
+
+    const group = document.createElement("div");
+    group.className = "form-group htmltoscene-tile-url";
+
+    const label = document.createElement("label");
+    label.textContent = game.i18n.localize("htmltoscene.tileViewport.label");
+
+    const input = document.createElement("input");
+    input.type = "url";
+    input.name = "flags.html-to-scene.url";
+    input.placeholder = game.i18n.localize("htmltoscene.tileViewport.placeholder");
+    input.value = application.document?.getFlag?.("html-to-scene", "url") ?? "";
+    input.autocomplete = "url";
+    input.disabled = application.isEditable === false;
+
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.textContent = game.i18n.localize("htmltoscene.tileViewport.hint");
+
+    group.append(label, input, hint);
+    tab.append(group);
+  }
+
+  static ensureTileViewportLayer() {
+    if (this.tileViewportLayer?.isConnected) return this.tileViewportLayer;
+
+    const layer = document.createElement("div");
+    layer.id = "html-to-scene-tile-viewports";
+    Object.assign(layer.style, {
+      position: "fixed",
+      overflow: "hidden",
+      pointerEvents: "none",
+      margin: "0",
+      padding: "0",
+      zIndex: "2"
+    });
+    document.body.append(layer);
+    this.tileViewportLayer = layer;
+    return layer;
+  }
+
+  static refreshTileViewports() {
+    const canvas = globalThis.canvas;
+    const tiles = canvas?.tiles?.placeables ?? [];
+    const activeIds = new Set();
+
+    for (const tile of tiles) {
+      const document = tile?.document;
+      const id = document?.id;
+      if (!id) continue;
+
+      let rawUrl = "";
+      try {
+        rawUrl = document.getFlag("html-to-scene", "url") ?? "";
+      } catch {
+        rawUrl = document.flags?.["html-to-scene"]?.url ?? "";
+      }
+      const pageUrl = this.getExternalPageUrl(rawUrl);
+      if (!pageUrl || tile.isVisible === false) continue;
+
+      activeIds.add(id);
+      let entry = this.tileViewportFrames.get(id);
+      if (!entry) {
+        const iframe = document.createElement("iframe");
+        iframe.id = "html-to-scene-tile-" + id;
+        iframe.title = "HTML viewport tile " + id;
+        iframe.src = pageUrl.href;
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        iframe.setAttribute("sandbox", "allow-scripts allow-forms allow-downloads");
+        iframe.setAttribute("frameborder", "0");
+        Object.assign(iframe.style, {
+          position: "absolute",
+          display: "block",
+          border: "0",
+          margin: "0",
+          padding: "0",
+          transformOrigin: "center center",
+          pointerEvents: "auto",
+          background: "transparent"
+        });
+        this.ensureTileViewportLayer().append(iframe);
+        entry = { iframe, url: pageUrl.href };
+        this.tileViewportFrames.set(id, entry);
+      } else if (entry.url !== pageUrl.href) {
+        entry.iframe.src = pageUrl.href;
+        entry.url = pageUrl.href;
+      }
+    }
+
+    for (const id of this.tileViewportFrames.keys()) {
+      if (!activeIds.has(id)) this.removeTileViewport(id);
+    }
+    this.updateTileViewports();
+  }
+
+  static updateTileViewports() {
+    const canvas = globalThis.canvas;
+    const canvasView =
+      canvas?.app?.view ??
+      canvas?.app?.renderer?.canvas ??
+      canvas?.app?.renderer?.view;
+    const layer = this.tileViewportLayer;
+    if (!layer || !layer.isConnected || !canvasView) return;
+
+    const rect = canvasView.getBoundingClientRect();
+    const screen = canvas.app?.renderer?.screen;
+    const logicalWidth = Number(screen?.width) || Number(canvasView.width) || rect.width;
+    const logicalHeight = Number(screen?.height) || Number(canvasView.height) || rect.height;
+    if (!rect.width || !rect.height || !logicalWidth || !logicalHeight) {
+      layer.style.display = "none";
+      return;
+    }
+
+    const ratioX = rect.width / logicalWidth;
+    const ratioY = rect.height / logicalHeight;
+    Object.assign(layer.style, {
+      display: "block",
+      left: rect.left + "px",
+      top: rect.top + "px",
+      width: rect.width + "px",
+      height: rect.height + "px"
+    });
+
+    for (const tile of canvas.tiles?.placeables ?? []) {
+      const id = tile?.document?.id;
+      const entry = this.tileViewportFrames.get(id);
+      const mesh = tile?.mesh;
+      const bounds = mesh?.getBounds?.();
+      const matrix = mesh?.worldTransform;
+      if (!entry || !bounds || !matrix || tile.isVisible === false) continue;
+
+      const scaleX = Math.hypot(matrix.a, matrix.b);
+      const scaleY = Math.hypot(matrix.c, matrix.d);
+      if (!scaleX || !scaleY) {
+        entry.iframe.style.display = "none";
+        continue;
+      }
+
+      const centerX = (bounds.x + bounds.width / 2) * ratioX;
+      const centerY = (bounds.y + bounds.height / 2) * ratioY;
+      const angle = Math.atan2(matrix.b, matrix.a);
+      const width = Math.max(1, Number(tile.document.width) || 1);
+      const height = Math.max(1, Number(tile.document.height) || 1);
+
+      Object.assign(entry.iframe.style, {
+        display: "block",
+        width: width + "px",
+        height: height + "px",
+        left: centerX + "px",
+        top: centerY + "px",
+        opacity: String(Math.max(0, Math.min(1, Number(tile.document.alpha ?? 1)))),
+        transform:
+          "translate(-50%, -50%) rotate(" + angle + "rad) scale(" +
+          (scaleX * ratioX) + ", " + (scaleY * ratioY) + ")"
+      });
+    }
+  }
+
+  static removeTileViewport(id) {
+    const entry = this.tileViewportFrames.get(id);
+    if (!entry) return;
+    entry.iframe.remove();
+    this.tileViewportFrames.delete(id);
+  }
+
+  static removeTileViewportLayer() {
+    for (const entry of this.tileViewportFrames.values()) entry.iframe.remove();
+    this.tileViewportFrames.clear();
+    this.tileViewportLayer?.remove();
+    this.tileViewportLayer = null;
   }
 
   static patchUI() {
