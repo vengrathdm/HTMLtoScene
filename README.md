@@ -32,6 +32,14 @@ Host your HTML page on an HTTPS web server (for example, GitHub Pages or your ow
 
 Enter the full HTTPS URL in the HTML page field. Enable the module for that scene and configure the UI options as required. **Page Placement** offers two modes: **Full Canvas** fills the available screen area, while **Fixed Resolution** places a page of the configured pixel dimensions at scene coordinates `(0, 0)`. Fixed-resolution pages follow canvas pan and zoom and can be panned completely out of view. Use the **Pan Canvas** toggle to temporarily pass mouse input through the page to Foundry, then switch back to **Interact with Page**. The external page is displayed only; this V14 implementation does not expose Foundry game data or the iframe document to the other origin.
 
+## Tile HTML viewports
+
+Each Foundry Tile can have its own **HTML Viewport URL** in the Tile Configuration window. Enter an externally hosted HTTPS page and update the Tile. The page is displayed in an iframe sized and positioned to follow the Tile, including its rotation, canvas pan, and zoom. Each Tile can use a different URL.
+
+The small **Pan Canvas / Interact** control on each viewport switches between interacting with the embedded page and passing pointer input through to Foundry. As with the scene-wide HTML iframe, external pages are sandboxed and do not receive access to Foundry game data.
+
+Tile viewports are HTML overlays above the canvas rather than native Pixi Tile textures. They do not inherit Foundry lighting, vision, occlusion, or elevation compositing, and their stacking relative to other canvas objects may differ from native Tiles.
+
 ![HTMLToScene Options](moduleoptions.png)
 
 Here is the full list of options. Including those not included in the image.
