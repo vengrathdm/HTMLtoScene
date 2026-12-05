@@ -13,8 +13,9 @@ export function getSceneSettings(scene) {
 export function registerSceneConfig() {
   // Foundry V14 uses ApplicationV2 tabs declared on the SceneConfig class.
   const SceneConfig = foundry.applications?.sheets?.SceneConfig;
-  if (SceneConfig?.TABS?.sheet?.tabs) {
+  if (SceneConfig?.TABS?.sheet?.tabs && SceneConfig?.PARTS) {
     const tabs = foundry.utils.deepClone(SceneConfig.TABS);
+    const parts = foundry.utils.deepClone(SceneConfig.PARTS);
     if (!tabs.sheet.tabs.some(tab => tab.id === TAB_ID)) {
       tabs.sheet.tabs.push({
         id: TAB_ID,
@@ -23,25 +24,33 @@ export function registerSceneConfig() {
       });
       SceneConfig.TABS = tabs;
     }
+    // ApplicationV2 requires a matching PARTS entry for every tab. Without
+    // this, navigation renders but the selected tab has no content container.
+    if (!parts[TAB_ID]) {
+      parts[TAB_ID] = {
+        template: "modules/html-to-scene/templates/scene-config.hbs",
+        scrollable: []
+      };
+      SceneConfig.PARTS = parts;
+    }
   } else {
     console.error("[HTML to Scene] Could not register the SceneConfig tab: Foundry SceneConfig.TABS was unavailable.");
   }
 
   Hooks.on("renderSceneConfig", (app, element) => {
     const root = element instanceof HTMLElement ? element : app.element;
-    if (!root || root.querySelector("[data-html-to-scene-pane]")) return;
+    if (!root) return;
 
-    // ApplicationV2 supplies the rendered element, and its document form may
-    // be exposed either directly or through the application form accessor.
-    const form = root.matches?.("form") ? root : root.querySelector("form") ?? app.form;
-    const host = form ?? root.querySelector(".window-content") ?? root;
-    const pane = document.createElement("section");
-    pane.className = "tab html-to-scene-settings";
-    pane.dataset.tab = TAB_ID;
-    pane.dataset.group = "sheet";
+    // The custom ApplicationV2 PARTS template creates the tab's real content
+    // container. Populate that container rather than appending an orphan tab.
+    const pane = root.querySelector(`[data-tab="${TAB_ID}"][data-group="sheet"]`)
+      ?? app.element?.querySelector(`[data-tab="${TAB_ID}"][data-group="sheet"]`);
+    if (!pane) {
+      console.warn("[HTML to Scene] The SceneConfig tab content part was not rendered.");
+      return;
+    }
     pane.dataset.htmlToScenePane = "true";
     pane.innerHTML = fields(getSceneSettings(app.document));
-    host.append(pane);
 
     // Keep a defensive click handler for themes or systems that customize tabs.
     const tab = root.querySelector(`[data-tab="${TAB_ID}"][data-group="sheet"]`);
