@@ -33,5 +33,6 @@
       "name": "Español",
       "path": "lang/es.json"
     }
-  ]
+  ],
+  "download": "https://github.com/vengrathdm/HTMLtoScene/archive/refs/heads/main.zip"
 }
