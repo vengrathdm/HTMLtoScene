@@ -72,7 +72,8 @@ class HTMLToSceneV14 {
       SceneConfig.PARTS = {
         ...parts,
         htmltoscene: {
-          template: SCENE_SETTINGS_TEMPLATE
+          template: SCENE_SETTINGS_TEMPLATE,
+          scrollable: [".htmltoscene-panel"]
         }
       };
     }
