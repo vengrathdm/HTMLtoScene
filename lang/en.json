@@ -14,7 +14,7 @@
 				"desc": "Enables HTML To Scene on this scene."
 			},
 			"fileLoc": {
-				"name": "Select HTML file",
+				"name": "Select HTML file"
 			},
 			"minUI": {
 				"name": "Minimal User Interface",
@@ -39,7 +39,7 @@
 					"cameraplusfps": "Allow the cameras and the FPS meter",
 					"bothplusfps": "Allow the hotbar, the cameras and the FPS meter",
 					"fpsonly": "Allow only FoundryVTT's FPS meter"
-				},
+				}
 			},
 			"spaceRight": {
 				"name": "Respect Sidebar's Space",
