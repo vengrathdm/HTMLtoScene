@@ -137,7 +137,13 @@ class HTMLToSceneV14 {
         input.disabled = !isEnabled || !minimalUI?.checked;
       });
       if (dataRate) dataRate.disabled = !isEnabled || !passData?.checked;
-      if (macroSettings) macroSettings.hidden = !autoMacros?.checked;
+      if (macroSettings) {
+        macroSettings.style.display =
+          isEnabled && autoMacros?.checked ? "flex" : "none";
+        macroSettings.querySelectorAll("input").forEach((input) => {
+          input.disabled = !isEnabled;
+        });
+      }
     };
 
     [enabled, minimalUI, passData, autoMacros].forEach((input) => {
