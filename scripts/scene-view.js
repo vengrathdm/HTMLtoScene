@@ -16,7 +16,6 @@ export class SceneViewController {
   static frame = null;
   static activeSceneId = null;
   static activeSource = null;
-  static timers = new Set();
   static original = new Map();
   static dataTimer = null;
   static refreshTimer = null;
@@ -148,7 +147,7 @@ export class SceneViewController {
       this.setVisibility("#logo", false);
       this.setVisibility("#controls", false);
       this.setVisibility("#players", Boolean(settings.keepPlayerList));
-      this.setVisibility("#ui-top", Boolean(settings.keepTop));
+      this.setVisibility("#ui-top", Boolean(settings.keepTop || settings.rightDisabled));
       this.setVisibility("#ui-right", !settings.rightDisabled);
       this.applyBottomControls(Number(settings.keepBottomControls) || 0);
     } else {
