@@ -7,7 +7,7 @@
 			"miscsettings": "Ajustes Misceláneos",
 			"advsettings": "Ajustes Avanzados",
 			"recommendationtip": "Recomendación: ",
-			"warningtip":"CUIDADO: ",
+			"warningtip": "CUIDADO: ",
 			"enable": {
 				"name": "Activar",
 				"desc": "Activa HTML A Escena en esta escena."
@@ -72,13 +72,11 @@
 			},
 			"hideBoard": {
 				"name": "Esconde El Tablero De FoundryVTT",
-				"desc": "Esconde el tablero por un aumento de rendimiento palpable. (NO renderizarás el canvas).",
-				"tip": "Otros módulos que usen el tablero pueden empezar a malfuncionar o hacer nada, comprueba la consola de tu navegador."
+				"desc": "Esconde el tablero por un aumento de rendimiento palpable. (NO renderizarás el canvas)."
 			},
 			"passData": {
 				"name": "Activa Ayudas Para La Intercomunicación",
-				"desc": "Pone en uso variables inactivas para ayudar a realizar la intercomunicación entre el iframe y FoundryVTT. Ver la wiki de GitHub para una mejor explicación (Inglés).",
-				"tip": "Para dar uso completo a esto, tendrás que tener conocimientos de programación y de macros."
+				"desc": "Pone en uso variables inactivas para ayudar a realizar la intercomunicación entre el iframe y FoundryVTT. Ver la wiki de GitHub para una mejor explicación (Inglés)."
 			},
 			"dataUpdateRate": {
 				"name": "Tasa De Actualización De FoundryVTTAccess",
@@ -88,10 +86,9 @@
 					"onesec": "Una actualización cada segundo",
 					"halfsec": "Dos actualizaciones por segundo",
 					"cuarterofasec": "Cuatro actualizaciones por segundo",
-					"realtime":	"Tiempo real"
+					"realtime": "Tiempo real"
 				},
-				"desc": "Cambia la velocidad en la que la variable FoundryVTTAccess se actualiza con información nueva. Utiliza updateRate para sincronizarla con tu iframe.",
-				"tip": "Esto podría afectar al rendimiento. Depende en el uso."
+				"desc": "Cambia la velocidad en la que la variable FoundryVTTAccess se actualiza con información nueva. Utiliza updateRate para sincronizarla con tu iframe."
 			},
 			"iFrameRefreshRate": {
 				"name": "Actualización de IFrame",
@@ -101,12 +98,11 @@
 					"thirtyseconds": "Será forzosamente actualizado cada treinta segundos",
 					"fifteenseconds": "Será forzosamente actualizado cada quince segundos",
 					"tenseconds": "Será forzosamente actualizado cada diez segundos",
-					"fiveseconds":	"Será forzosamente actualizado cada cinco segundos"
+					"fiveseconds": "Será forzosamente actualizado cada cinco segundos"
 				},
-				"desc": "Cambia la velocidad en la que el iframe es forzosamente actualizado",
-				"tip": "Esta característica está pensada para proporcionar una forma de recargar el iframe sin tener que recargar FoundryVTT. No debes usar esto como una forma de refrescar la información del mismo, ya que forzará la recarga a todos los jugadores, teniendo que servir todo de nuevo."
+				"desc": "Cambia la velocidad en la que el iframe es forzosamente actualizado"
 			},
-			"autoMacros":{
+			"autoMacros": {
 				"name": "Macros Automatizadas",
 				"desc": "Este ajuste te permite ejecutar macros en diferentes hooks. Tienes que escribir el nombre EXACTO de la macro. Mira la wiki en GitHub para una mejor explicación.",
 				"htmltosceneReadyMacro": "Tan pronto como el modulo cargue el iframe y HTMLAccess sea inyectado (Una vez)",
@@ -115,8 +111,8 @@
 			},
 			"rememberjsexecution": "Por favor, recuerde de introducir solo ficheros en los que confíe plenamente. Puedes estar permitiendo ejecución de javascript no solicitado en tu sistema. Y eso es malo."
 		},
-		"worldsettings":{
-			"showLogo":{
+		"worldsettings": {
+			"showLogo": {
 				"name": "Manejo Pesado Del Logo De FoundryVTT",
 				"hint": "Cuando se desactiva, hace que HTMLToScene esconda el logo únicamente cuando sea necesario. (No se mostrará en un cambio de escena. Permitiendo esto alguna compatibilidad con modulos y temas que alteren el logo que normalmente no funcionan)"
 			}
