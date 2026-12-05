@@ -69,13 +69,20 @@ class HTMLToSceneV14 {
 
     const parts = SceneConfig.PARTS ?? {};
     if (!parts.htmltoscene) {
-      SceneConfig.PARTS = {
-        ...parts,
-        htmltoscene: {
+      // Keep the HTML Canvas content before SceneConfig's footer so the
+      // settings appear above the Save Changes button.
+      const orderedParts = Object.entries(parts);
+      const footerIndex = orderedParts.findIndex(([id]) => id === "footer");
+      const htmlToScenePart = [
+        "htmltoscene",
+        {
           template: SCENE_SETTINGS_TEMPLATE,
           scrollable: [".htmltoscene-panel"]
         }
-      };
+      ];
+      if (footerIndex < 0) orderedParts.push(htmlToScenePart);
+      else orderedParts.splice(footerIndex, 0, htmlToScenePart);
+      SceneConfig.PARTS = Object.fromEntries(orderedParts);
     }
   }
 
