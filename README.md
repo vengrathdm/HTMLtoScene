@@ -10,6 +10,10 @@ I am a second maintainer, not the original author. I do not fully understand the
 
 A FoundryVTT module that allows embedding HTML files on scenes, or some pages that allow iframing.
 
+## Versioning
+
+This fork uses the version format `[FoundryGeneration].[FoundryBuild].[Release]`. For example, `14.367.01` means Foundry VTT generation 14, build 367, release 01. The final component is a two-digit, zero-padded release counter; increment it for each subsequent release on the same Foundry build, and reset it to `01` when the Foundry build component changes.
+
 ## Foundry VTT compatibility
 
 This fork targets Foundry VTT 14. The HTML to Scene options are available in the Scene Configuration **Basics** tab. Scene-specific options continue to be stored in the `htmltoscene` scene flags. **On Foundry VTT 14, this version requires an externally hosted HTTPS HTML page.** Foundry intentionally serves local HTML files as plain text, so local HTML files cannot be rendered in the scene iframe.
