@@ -133,16 +133,18 @@ class HTMLToSceneV14 {
         return;
       }
 
-      const tabButton = document.createElement("button");
-      tabButton.type = "button";
-      tabButton.className = "item";
-      tabButton.dataset.action = "tab";
-      tabButton.dataset.group = "sheet";
-      tabButton.dataset.tab = "htmltoscene";
-      tabButton.innerHTML =
-        '<i class="fa-solid fa-file-code" aria-hidden="true"></i> ' +
-        game.i18n.localize("htmltoscene.scenesettings.tab");
-      navigation.append(tabButton);
+      if (!navigation.querySelector('[data-tab="htmltoscene"]')) {
+        const tabButton = document.createElement("button");
+        tabButton.type = "button";
+        tabButton.className = "item";
+        tabButton.dataset.action = "tab";
+        tabButton.dataset.group = "sheet";
+        tabButton.dataset.tab = "htmltoscene";
+        tabButton.innerHTML =
+          '<i class="fa-solid fa-file-code" aria-hidden="true"></i> ' +
+          game.i18n.localize("htmltoscene.scenesettings.tab");
+        navigation.append(tabButton);
+      }
 
       const tabPanel = document.createElement("section");
       tabPanel.className = "tab";
